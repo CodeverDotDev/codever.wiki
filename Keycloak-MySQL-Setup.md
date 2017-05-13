@@ -37,5 +37,5 @@ After giving in your password you have done the following
 * created **keycloak** user with the password keycloak (please use a strong password for production)
 * granted all privileges to the **keycloak** on the **keycloak** database
 
-> If you prefer a visual tool for the job, [MySQL Workbench](https://www.mysql.com/products/workbench/) is the right tool for this job. 
+> If you prefer it visual, then [MySQL Workbench](https://www.mysql.com/products/workbench/) is the right tool for this job. 
   
