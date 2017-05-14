@@ -116,3 +116,52 @@ Note:
 * `name` is set to `mysql`, but can be everything we want
 * we speciy the `module` attribute which points to the `module` package we created earlier for the driver JAR
 * finally, we specify the driver's Java class, which in case of MySQL is [`com.mysql.jdbc.Driver`](https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-connect-drivermanager.html)
+
+### Datasource setup
+After declaring the JDBC driver, we have to modify the existing datasource configuration that Keycloak uses to connect it to your new external database. We’ll do this within the same configuration file and XML block that we registered the JDBC driver in. Here’s how the complete datasources subsystem looks like, once we do this:
+
+```
+        <subsystem xmlns="urn:jboss:domain:datasources:4.0">
+            <datasources>
+                <datasource jndi-name="java:jboss/datasources/ExampleDS" pool-name="ExampleDS" enabled="true" use-java-context="true">
+                    <connection-url>jdbc:h2:mem:test;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE</connection-url>
+                    <driver>h2</driver>
+                    <security>
+                        <user-name>sa</user-name>
+                        <password>sa</password>
+                    </security>
+                </datasource>
+              <datasource jndi-name="java:/jboss/datasources/KeycloakDS" pool-name="KeycloakDS" enabled="true">
+                  <connection-url>jdbc:mysql://localhost:3306/keycloak?useSSL=false</connection-url>
+                  <driver>mysql</driver>
+                  <pool>
+                      <min-pool-size>5</min-pool-size>
+                      <max-pool-size>15</max-pool-size>
+                  </pool>
+                  <security>
+                      <user-name>keycloak</user-name>
+                      <password>keycloak</password>
+                  </security>
+                  <validation>
+                      <valid-connection-checker class-name="org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLValidConnectionChecker"/>
+                      <validate-on-match>true</validate-on-match>
+                      <exception-sorter class-name="org.jboss.jca.adapters.jdbc.extensions.mysql.MySQLExceptionSorter"/>
+                  </validation>
+              </datasource>
+              <drivers>
+                    <driver name="h2" module="com.h2database.h2">
+                        <xa-datasource-class>org.h2.jdbcx.JdbcDataSource</xa-datasource-class>
+                    </driver>
+                  <driver name="mysql" module="com.mysql">
+                      <driver-class>com.mysql.jdbc.Driver</driver-class>
+                  </driver>
+              </drivers>
+          </datasources>
+        </subsystem>
+```
+What we modified:
+* we've searched for `datasource` definition for `KeycloakDS`.
+* we modified the `connection-url` to point to the MySQL server
+* we defined the `driver` we use for the connection; this is the **logical name** of the JDBC driver we declared in the previous section (`mysql`)
+* it is expensive to open a new connection to a database every time you want to perform a transaction. To compensate, the datasource implementation maintains a pool of open connections. The `max-pool-size` specifies the maximum number of connections it will pool. We may want to change the value of this depending on the load of the system.
+* finally we need to define the database `user-name` and `password`, that is needed to connect to the database. 
