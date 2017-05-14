@@ -164,4 +164,31 @@ What we modified:
 * we modified the `connection-url` to point to the MySQL server
 * we defined the `driver` we use for the connection; this is the **logical name** of the JDBC driver we declared in the previous section (`mysql`)
 * it is expensive to open a new connection to a database every time you want to perform a transaction. To compensate, the datasource implementation maintains a pool of open connections. The `max-pool-size` specifies the maximum number of connections it will pool. We may want to change the value of this depending on the load of the system.
-* finally we need to define the database `user-name` and `password`, that is needed to connect to the database. 
+* finally we need to define the database `user-name` and `password`, that is needed to connect to the database.
+
+## Database configuration  
+The configuration for this component is found in _standalone.xml_, because we are running in standalone mode. We keep the default database configuration in the `keycloak-server` subsystem, as it serves well our purposes:
+```
+<subsystem xmlns="urn:jboss:domain:keycloak-server:1.1">
+    ...
+    <spi name="connectionsJpa">
+        <provider name="default" enabled="true">
+            <properties>
+                <property name="dataSource" value="java:jboss/datasources/KeycloakDS"/>
+                <property name="initializeEmpty" value="true"/>
+                <property name="migrationStrategy" value="update"/>
+                <property name="migrationExport" value="${jboss.home.dir}/keycloak-database-update.sql"/>
+            </properties>
+        </provider>
+    </spi>
+    ...
+</subsystem>
+```
+
+Note the configured parameters:
+* `dataSource`- JNDI name of the dataSource
+* `initializeEmpty` - initialize database if empty. If set to false the database has to be manually initialized. If you want to manually initialize the database set migrationStrategy to `manual` which will create a file with SQL commands to initialize the database. Defaults to true.
+* `migrationStrategy` - strategy to use to migrate database. Valid values are `update`, `manual` and `validate`. Update will automatically migrate the database schema. Manual will export the required changes to a file with SQL commands that you can manually execute on the database. Validate will simply check if the database is up-to-date.
+* `migrationExport` - path for where to write manual database initialization/migration file.
+
+> These configuration switches and more are described in the [WildFly 10 Documentation](https://keycloak.gitbooks.io/documentation/server_installation/topics/database/hibernate.html).
