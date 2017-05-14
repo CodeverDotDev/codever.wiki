@@ -53,7 +53,66 @@ Now that we have the database prepared there are a couple of steps steps we will
 
 [JDBC](https://en.wikipedia.org/wiki/Java_Database_Connectivity) is a Java API that is used to connect to a RDBMS. There are different JDBC drivers per database type that are provided by your database vendor.
 
-First thing we need to do is find and download the JDBC driver JAR for MySQL. MySQL Connector/J is the official JDBC driver for MySQL. We can download it from the [official page](https://dev.mysql.com/downloads/connector/j/). We download the ´.zip´ version and place it in our `tmp` folder:
+First thing we need to do is find and download the JDBC driver JAR for MySQL. MySQL Connector/J is the official JDBC driver for MySQL. We can download it from the [official page](https://dev.mysql.com/downloads/connector/j/). We download the `.zip` version and place it in our `tmp` folder:
 ```
+$ wget -P ~/tmp/  https://dev.mysql.com/get/Downloads/Connector-J/mysql-connector-java-5.1.42.zip
+$ unzip ~/tmp/mysql-connector-java-5.1.42.zip -d ~/tmp
 ```
+
 Before we can use this driver, we must package it up into a module and install it into the server. Modules define JARs that are loaded into the Keycloak classpath and the dependencies those JARs have on other modules. They are pretty simple to set up.
+
+Within the _…​/modules/_ directory of our Keycloak distribution, we need to create a directory structure to hold our module definition. The convention is use the Java package name of the JDBC driver for the name of the directory structure. For MySQL, create the directory _com/mysql/main_. Copy your database driver JAR into this directory and create an empty module.xml file within it too:
+```
+$ sudo mkdir -p /opt/keycloak/modules/system/layers/keycloak/com/mysql/main
+$ sudo cd /opt/keycloak/modules/system/layers/keycloak/com/mysql/main
+$ sudo cp ~/tmp/mysql-connector-java-5.1.42/mysql-connector-java-5.1.42-bin.jar .
+$ sudo touch module.xml
+```
+![Kecloak modules mysql driver folder structure](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-mysql-setup/keycloak-modules-mysql-driver-directory-structure.png)
+
+> The `-p` option of the `mkdir` command, it makes parent directories as needed, and throws no error if they are existing
+
+After we've done this, we open up the _module.xml_ file and create the following XML:
+```
+<?xml version="1.0" ?>
+<module xmlns="urn:jboss:module:1.3" name="com.mysql">
+ <resources>
+  <resource-root path="mysql-connector-java-5.1.42-bin.jar" />
+ </resources>
+ <dependencies>
+  <module name="javax.api"/>
+  <module name="javax.transaction.api"/>
+ </dependencies>
+</module>
+```
+The module name should match the directory structure of your module. So, `com/mysql` maps to `com.mysql`. The `resource-root path` attribute should specify the JAR filename of the driver. The rest are just the normal dependencies that any JDBC driver JAR would have.
+
+### Declare and Load JDBC Driver
+The next thing we have to do is declare your newly packaged JDBC driver into your deployment profile so that it loads and becomes available when the server boots up. Because our current [operation mode](https://keycloak.gitbooks.io/documentation/server_installation/topics/operating-mode.html) is standalone, we need to edit _KEYCLOAK_HOME/standalone/configuration/standalone.xml_.
+
+You should know [I am a big fan of aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so to open and edit this file I have created an alias:
+```
+$ alias keycloak-vim-standalone.xml='vim /opt/keycloak/standalone/configuration/standalone.xml'
+$ keycloak-vim-standalone.xml
+```
+Within the profile, search for the `drivers` XML block within the datasources subsystem. You should see a pre-defined driver declared for the H2 JDBC driver. This is where you’ll declare the JDBC driver for your external database. This is how it looks like after we have declared the additional MySQL JDBC driver:
+```
+    <subsystem xmlns="urn:jboss:domain:datasources:4.0">
+        <datasources>
+          ...
+          <drivers>
+              <driver name="mysql" module="com.mysql">
+                  <driver-class>com.mysql.jdbc.Driver</driver-class>
+              </driver>      
+              <driver name="h2" module="com.h2database.h2">
+                  <xa-datasource-class>org.h2.jdbcx.JdbcDataSource</xa-datasource-class>
+              </driver>
+          </drivers>
+      </datasources>
+    </subsystem>
+```
+
+Note:
+* `name` is set to `mysql`, but can be everything we want
+* we speciy the `module` attribute which points to the `module` package we created earlier for the driver JAR
+* finally, we specify the driver's Java class, which in case of MySQL is [`com.mysql.jdbc.Driver`](https://dev.mysql.com/doc/connector-j/en/connector-j-usagenotes-connect-drivermanager.html)
