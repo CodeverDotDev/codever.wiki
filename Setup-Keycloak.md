@@ -100,7 +100,7 @@ Admin Console Link::
 type `codingpedia` for the realm name and click `Create`.
 
 Create Realm
-![Create realm](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/create-realm.png)
+![Create realm](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/create-realm.png)
 
 After creating the realm, the main Admin Console page opens. The current realm is now set to `codingpedia`. We can switch between managing the `master` realm and the realm we've just created by clicking the top left corner dropdown menu.
 
@@ -109,19 +109,19 @@ We also need a test user. To create one in the `codingpedia` realm, as well as a
 
 1. In the left menu bar click *Users*. The user list page opens.
 
-![Users](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/users.png)
+![Users](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/users.png)
 
 2. On the right side of the empty user list, click *Add User*.
 
 Add User
-![Add User](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/add-user.png)
+![Add User](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/add-user.png)
 
 3. The only required field is `Username`.  When we are finished, we click *Save*.  The management page for our new user opens.
 
 4. The next step is to define a temporary password for our new user. Click the *Credentials* tab.
 
 Set Temporary Password
-![Credentials](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/credentials.png)
+![Credentials](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/credentials.png)
 
 5. Type a new password and confirm it. A red *Reset Password* button is displayed.
 6. Click *Reset Password*, to reset the user password to the new one we specified.  
@@ -137,13 +137,13 @@ The applications, that are "Keycloak secured" within a realm are categorised as 
 Keycloak comes with a client-side [https://keycloak.gitbooks.io/documentation/securing_apps/topics/oidc/javascript-adapter.html](JavaScript Library) that can be used to secure HTML5/JavaScript applications. To use the JavaScript adapter we must first create a client for our web application in the Keycloak Administration Console. 
 
 All right, so let's create the client. In the Keycloak Console Admin menu, select **Clients**:
-![Clients](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/clients.png)
+![Clients](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/clients.png)
 
 Then on the top right corner we click the **Create** button and we name our web application client **bookmarks**:
-![Add client](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/add-client.png)
+![Add client](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/add-client.png)
 
 After clicking **Save**, a more detailed view of the client opens up:
-![Bookmarks Client](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/bookmarks-client.png)
+![Bookmarks Client](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/bookmarks-client.png)
 
 You can see there are a couple of things we set, like:
 * **Client Protocol** - openid-connect
@@ -189,7 +189,7 @@ KeycloakService.initKeycloak()
 To secure our back-end we use the [Node-js Adapter](https://keycloak.gitbooks.io/documentation/securing_apps/topics/oidc/nodejs-adapter.html) which is built on top of [https://github.com/senchalabs/connect](Connect) to protect server-side JavaScript apps. It integrates well with [https://expressjs.com/](Express.js), the framework we are using.
 
 To use Node.js adapter, first we must create a client in the Keycloak Administration Console. We follow the same approach as for the front-end client and define a **bookmarks-api** client. After the detailed view opens up, we make sure we set **Access Type** to **bearer-only**:
-![Bookmarsk-API client](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-setup/bookmarks-api-client.png)
+![Bookmarsk-API client](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-setup/bookmarks-api-client.png)
 
 > **Bearer only** clients are web services that never initiate a login 
 
