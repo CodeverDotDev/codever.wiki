@@ -132,7 +132,7 @@ After declaring the JDBC driver, we have to modify the existing datasource confi
                     </security>
                 </datasource>
               <datasource jndi-name="java:/jboss/datasources/KeycloakDS" pool-name="KeycloakDS" enabled="true">
-                  <connection-url>jdbc:mysql://localhost:3306/keycloak?useSSL=false</connection-url>
+                  <connection-url>jdbc:mysql://localhost:3306/keycloak?useSSL=false&amp;characterEncoding=UTF-8</connection-url>
                   <driver>mysql</driver>
                   <pool>
                       <min-pool-size>5</min-pool-size>
