@@ -4,6 +4,8 @@ This guide presents what we need to do to run Keycloak on MySQL. Check out the [
 
 > The installation of the MySQL Community Edition is not in scope, of this guide, but I can tell you is a straight forward process. You can find instructions about installing MySQL on the different platforms in the [official documentation](https://dev.mysql.com/doc/refman/en/installing.html)
 
+> If you have already data in the embedded database, consider [exporting and importing](https://keycloak.gitbooks.io/documentation/server_admin/topics/export-import.html) it first to spare you the extra work. This ability can be also very useful if you want to migrate your whole Keycloak database from one environment to another.
+
 ## Prepare Keycloak schema and user
 
 Connect to the MySQL shell as root and create a schema and user needed for Keycloak: 
