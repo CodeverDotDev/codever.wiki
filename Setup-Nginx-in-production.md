@@ -56,7 +56,7 @@ The output should be similar to the following:
 Now go in the browser type in your server's domain name (in my case bookmarks.codingpedia.org) or the public IP address that corresponds to this domain. 
 
 Now you should see the default Nginx landing page, which should look something like this:
-![Welcome to nginx!](link to nginx page)
+![Welcome to nginx!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/welcome-nginx.png)
 
 ## Manage the Nginx Process
 Now that we have our web server up and running, we can go over some basic management commands.
