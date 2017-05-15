@@ -1,4 +1,4 @@
-Codingmarks.org is secured via [Keycloak](http://www.keycloak.org/about.html), which is an open source Identity und Access Management solution, which makes it easy to enable Single-Sign On and add social logins. 
+Codingmarks.org is secured via [Keycloak](http://www.keycloak.org/about.html), an open source Identity und Access Management solution, which makes it easy to enable Single-Sign On and add social logins. 
  
 ## Setup Keycloak
 This wiki page guides us in the way to setup Keycloak. We learn how to:
