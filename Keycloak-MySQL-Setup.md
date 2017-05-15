@@ -25,7 +25,7 @@ Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
 mysql> CREATE USER 'keycloak'@'%' IDENTIFIED BY 'keycloak';
 Query OK, 0 rows affected (0.01 sec)
 
-mysql> CREATE DATABASE keycloak;
+mysql> CREATE DATABASE keycloak CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 Query OK, 1 row affected (0.00 sec)
 
 mysql> GRANT ALL PRIVILEGES ON keycloak.* TO 'keycloak'@'%';
@@ -192,3 +192,19 @@ Note the configured parameters:
 * `migrationExport` - path for where to write manual database initialization/migration file.
 
 > These configuration switches and more are described in the [WildFly 10 Documentation](https://keycloak.gitbooks.io/documentation/server_installation/topics/database/hibernate.html).
+
+## Unicode Considerations for MySQL
+Database schema in Keycloak only accounts for Unicode strings in the following special fields:
+
+* Realms: display name, HTML display name
+* Federation Providers: display name
+* Users: username, given name, last name, attribute names and values
+* Groups: name, attribute names and values
+* Roles: name
+* Descriptions of objects
+
+Otherwise, characters are limited to those contained in database encoding which is often 8-bit. However, for some database systems, it is possible to enable UTF-8 encoding of Unicode characters and use full Unicode character set in all text fields. Often, this is counterbalanced by shorter maximum length of the strings than in case of 8-bit encodings.
+
+In MySQL unicode characters are properly handled provided the database was created with Unicode support in `VARCHAR` and `CHAR` fields in the `CREATE DATABASE` command (e.g. by using `utf8` character set as the default database character set in MySQL 5.5+. Please note that `utf8mb4` character set does not work due to different storage requirements to `utf8` character set footnote:[Tracked as https://issues.jboss.org/browse/KEYCLOAK-3873]). Note that in this case, length restriction to non-special fields does not apply because columns are created to accomodate given amount of characters,not bytes. If the database default character set does not allow storing Unicode, only the special fields allow storing Unicode values.
+
+At the side of JDBC driver settings, it is necessary to add a connection property `characterEncoding=UTF-8` to the JDBC connection settings.
