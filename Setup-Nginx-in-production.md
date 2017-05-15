@@ -1,8 +1,16 @@
 # Production
 
-NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server. It is used in this case as web server (serving static files) and reverse proxy for the NodeJS API and Keycloak Server.
+NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server. It supports #codingmarks as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server.
 
-The linode is running on an Ubuntu 16.04 system.
+The server we are setting up Nginx for, is an Ubuntu 16.04.1 LTS:
+```
+$ lsb_release -a
+No LSB modules are available.
+Distributor ID:	Ubuntu
+Description:	Ubuntu 16.04.1 LTS
+Release:	16.04
+Codename:	xenial
+```
 
 ## Install Nginx
 
