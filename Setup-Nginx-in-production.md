@@ -34,3 +34,43 @@ Now you should see the default Nginx landing page, which should look something l
 ![Welcome to nginx!](link to nginx page)
 
 ## Manage the Nginx Process
+Now that we have our web server up and running, we can go over some basic management commands.
+
+To stop the web server, we can type:
+```
+$ sudo service nginx stop
+```
+
+To start the web server when it is stopped, type:
+```
+$ sudo service nginx start
+```
+
+To stop and then restart the service again, type:
+```
+$ sudo service nginx restart
+```
+
+## Configure Nginx aliases
+I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
+```
+# Nginx
+alias nginx-start="sudo service nginx start"
+alias nginx-stop="sudo service nginx stop"
+alias nginx-restart="sudo service nginx restart"
+alias nginx-status="sudo ps aux | grep nginx"
+alias nginx-reload="sudo kill -HUP `cat /var/run/nginx.pid`"
+alias nginx-vim-default="sudo vim /etc/nginx/sites-available/default"
+alias nginx-vim-nginx.conf="sudo vim /etc/nginx/nginx.conf"
+alias nginx-tail-error.log="sudo tail -f -n200 /var/log/nginx/error.log"
+alias nginx-tail-access.log="sudo tail -f -n200 /var/log/nginx/access.log"
+alias nginx-cd-nginx.conf="cd /etc/nginx/"
+alias nginx-verify-config="sudo nginx -t"
+alias nginx-config-backup=nginxconfigbackup
+
+nginxconfigbackup(){
+  sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/defalult.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
+}
+```
+
+
