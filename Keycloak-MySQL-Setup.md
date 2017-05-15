@@ -70,7 +70,7 @@ $ sudo cd /opt/keycloak/modules/system/layers/keycloak/com/mysql/main
 $ sudo cp ~/tmp/mysql-connector-java-5.1.42/mysql-connector-java-5.1.42-bin.jar .
 $ sudo touch module.xml
 ```
-![Kecloak modules mysql driver folder structure](https://github.com/Codingpedia/bookmarks-api/blob/develop/resources/wiki/images/keycloak-mysql-setup/keycloak-modules-mysql-driver-directory-structure.png)
+![Kecloak modules mysql driver folder structure](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-mysql-setup/keycloak-modules-mysql-driver-directory-structure.png)
 
 > The `-p` option of the `mkdir` command, it makes parent directories as needed, and throws no error if they are existing
 
