@@ -220,3 +220,4 @@ router.post('/:id/bookmarks', keycloak.protect(), function(req, res, next){
 
 This is everything we need to do, to start developing... I need to say it's a little bit long, but you get lot's of things, Single-Sign On, like OpenId-Connect Support,  social logins, user admin console, that otherwise would take lots of effort to implement by ourselves. Keycloak is a great tool, not to mention the team behind it - thank you guys!!!
  
+> For a production system you should consider setting up a relational database instead of the embedded H2 database. See the "sister" wiki page - [Keycloak MySQL Setup](https://github.com/Codingpedia/bookmarks-api/wiki/Keycloak-MySQL-Setup)
