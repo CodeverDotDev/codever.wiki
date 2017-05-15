@@ -26,9 +26,10 @@ deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 * **xenial** is the Ubuntu release we are using (see command above). For a mapping of Ubuntu versions to release names, please visit the [Official Ubuntu Releases page](https://wiki.ubuntu.com/Releases).
 * if there is concern about persistence of repository additions (i.e. DigitalOcean Droplets), the appropriate stanza  may instead be added to a different list file under _/etc/apt/sources.list.d/_, such as _/etc/apt/sources.list.d/nginx.list_.
 
+Ok, now we can install nginx by issuing the following commands:
 ```
-sudo apt-get update
-sudo apt-get install nginx
+$ sudo apt-get update
+$ sudo apt-get install nginx
 ``` 
 You will probably be prompted for your user's password. Enter it to confirm that you wish to complete the installation. The appropriate software will be downloaded to your server and then automatically installed.
 
@@ -38,6 +39,20 @@ At the end of the installation process, Ubuntu 16.04 starts Nginx. The web serve
 ```
 $ systemctl status nginx
 ```
+
+The output should be similar to the following:
+```
+● nginx.service - LSB: Stop/start nginx
+   Loaded: loaded (/etc/init.d/nginx; bad; vendor preset: enabled)
+   Active: active (running) since Mon 2017-05-15 09:21:58 CEST; 20min ago
+     Docs: man:systemd-sysv-generator(8)
+  Process: 3133 ExecStart=/etc/init.d/nginx start (code=exited, status=0/SUCCESS)
+ Main PID: 24279 (code=exited, status=0/SUCCESS)
+   CGroup: /system.slice/nginx.service
+           ├─3141 nginx: master process /usr/sbin/nginx -c /etc/nginx/nginx.con
+           └─3142 nginx: worker process
+```
+
 Now go in the browser type in your server's domain name (in my case bookmarks.codingpedia.org) or the public IP address that corresponds to this domain. 
 
 Now you should see the default Nginx landing page, which should look something like this:
