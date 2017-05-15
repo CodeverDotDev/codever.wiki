@@ -63,27 +63,53 @@ Now that we have our web server up and running, we can go over some basic manage
 
 To stop the web server, we can type:
 ```
-$ sudo service nginx stop
+$ sudo systemctl stop nginx
 ```
 
 To start the web server when it is stopped, type:
 ```
-$ sudo service nginx start
+$ sudo systemctl start nginx
 ```
 
 To stop and then restart the service again, type:
 ```
-$ sudo service nginx restart
+$ sudo systemctl restart nginx
 ```
+
+By default, Nginx is configured to start automatically when the server boots. If this is not what you want, you can disable this behavior by typing:
+```
+$ sudo systemctl disable nginx
+```
+
+To re-enable the service to start up at boot, you can type:
+```
+$ sudo systemctl enable nginx
+```
+
+## Nginx Config Files and Directories
+### Content
+
+### Server Configuration
+* _/etc/nginx_: the nginx configuration directory; all of the Nginx configuration files reside here
+* _/etc/nginx/nginx.conf_: the main Nginx configuration file; this can be modified to make changes to the Nginx global configuration. 
+(the location depends on the package system used to install NGINX and the operation system. 
+It is typically one of _/usr/local/nginx/conf_, _/etc/nginx_, or _/usr/local/etc/nginx_)
+* _/etc/nginx/sites-available_: the directory where per-site "server blocks" can be stored; 
+Nginx will not use the configuration files found in this directory unless they are linked to the `sites-enabled directory (see below). `
+Typically, all server block configuration is done in this directory, and then enabled by linking to the other directory.
+* _/etc/nginx/sites-enabled/_: the directory where enabled per-site "server blocks" are stored. 
+Typically, these are created by linking to configuration files found in the `sites-available` directory.
+* _/etc/nginx/snippets_: this directory contains configuration fragments that can be included elsewhere in the Nginx configuration.
+ Potentially repeatable configuration segments are good candidates for refactoring into snippets.
 
 ## Configure Nginx aliases
 I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
 ```
 # Nginx
-alias nginx-start="sudo service nginx start"
-alias nginx-stop="sudo service nginx stop"
-alias nginx-restart="sudo service nginx restart"
-alias nginx-status="sudo ps aux | grep nginx"
+alias nginx-start="sudo systemctl start nginx"
+alias nginx-stop="sudo systemctl stop nginx"
+alias nginx-restart="sudo systemctl restart nginx"
+alias nginx-status="systemctl status nginx"
 alias nginx-reload="sudo kill -HUP `cat /var/run/nginx.pid`"
 alias nginx-vim-default="sudo vim /etc/nginx/sites-available/default"
 alias nginx-vim-nginx.conf="sudo vim /etc/nginx/nginx.conf"
@@ -99,3 +125,7 @@ nginxconfigbackup(){
 ```
 
 
+##References
+* https://nginx.org/en/docs/
+* https://www.nginx.com/resources/admin-guide/configuration-files/
+* https://www.digitalocean.com/community/tutorials/how-to-install-nginx-on-ubuntu-16-04
