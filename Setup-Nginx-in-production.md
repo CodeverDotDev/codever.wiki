@@ -88,7 +88,9 @@ $ sudo systemctl enable nginx
 
 ## Nginx Config Files and Directories
 ### Content
-
+* _/var/www/html_: the actual web content, which by default only consists of the default Nginx page you saw earlier, is served out of the _/var/www/html_ directory.
+ For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI. 
+ 
 ### Server Configuration
 * _/etc/nginx_: the nginx configuration directory; all of the Nginx configuration files reside here
 * _/etc/nginx/nginx.conf_: the main Nginx configuration file; this can be modified to make changes to the Nginx global configuration. 
@@ -101,6 +103,22 @@ Typically, all server block configuration is done in this directory, and then en
 Typically, these are created by linking to configuration files found in the `sites-available` directory.
 * _/etc/nginx/snippets_: this directory contains configuration fragments that can be included elsewhere in the Nginx configuration.
  Potentially repeatable configuration segments are good candidates for refactoring into snippets.
+
+### Server Logs
+* _/var/log/nginx/access.log_: every request to your web server is recorded in this log file unless Nginx is configured to do otherwise.
+* _/var/log/nginx/error.log_: any Nginx errors will be recorded in this log.
+
+## Codingmarks Configuration
+
+In this section we address the details of NGINX configuration set up for #codingmarks. Before reading any further,
+my advice is to read the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts),
+if you don't have a clear understanding on how NGINX config files are structured.
+
+> Because our NGINX serves currently only one website we have a little more freedom.
+ 
+### nginx.conf 
+> Before modify anything on this file make a backup of it - `$cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup`
+
 
 ## Configure Nginx aliases
 I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
