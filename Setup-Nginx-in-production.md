@@ -17,12 +17,12 @@ Nginx is available in Ubuntu's default repositories. But the version available t
 To install the latest version (at the time of this writing [2017.05.15] is 1.12.0)  we will add the official Nginx repositories. At the end of the _/etc/apt/sources.list_ file we append the following stanza(=config snippet):
 
 ```
-# Nginx repositories 
+# Nginx repositories
 deb http://nginx.org/packages/ubuntu/ xenial nginx
 deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 ```
 
-**Note** 
+**Note**
 * **xenial** is the Ubuntu release we are using (see command above). For a mapping of Ubuntu versions to release names, please visit the [Official Ubuntu Releases page](https://wiki.ubuntu.com/Releases).
 * if there is concern about persistence of repository additions (i.e. DigitalOcean Droplets), the appropriate stanza  may instead be added to a different list file under _/etc/apt/sources.list.d/_, such as _/etc/apt/sources.list.d/nginx.list_.
 
@@ -30,7 +30,7 @@ Ok, now we can install nginx by issuing the following commands:
 ```
 $ sudo apt-get update
 $ sudo apt-get install nginx
-``` 
+```
 You will probably be prompted for your user's password. Enter it to confirm that you wish to complete the installation. The appropriate software will be downloaded to your server and then automatically installed.
 
 ## Verify Web Server
@@ -53,7 +53,7 @@ The output should be similar to the following:
            └─3142 nginx: worker process
 ```
 
-Now go in the browser type in your server's domain name (in my case bookmarks.codingpedia.org) or the public IP address that corresponds to this domain. 
+Now go in the browser type in your server's domain name (in my case bookmarks.codingpedia.org) or the public IP address that corresponds to this domain.
 
 Now you should see the default Nginx landing page, which should look something like this:
 ![Welcome to nginx!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/welcome-nginx.png)
@@ -89,17 +89,17 @@ $ sudo systemctl enable nginx
 ## Nginx Config Files and Directories
 ### Content
 * _/var/www/html_: the actual web content, which by default only consists of the default Nginx page you saw earlier, is served out of the _/var/www/html_ directory.
- For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI. 
- 
+ For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI.
+
 ### Server Configuration
 * _/etc/nginx_: the nginx configuration directory; all of the Nginx configuration files reside here
-* _/etc/nginx/nginx.conf_: the main Nginx configuration file; this can be modified to make changes to the Nginx global configuration. 
-(the location depends on the package system used to install NGINX and the operation system. 
+* _/etc/nginx/nginx.conf_: the main Nginx configuration file; this can be modified to make changes to the Nginx global configuration.
+(the location depends on the package system used to install NGINX and the operation system.
 It is typically one of _/usr/local/nginx/conf_, _/etc/nginx_, or _/usr/local/etc/nginx_)
-* _/etc/nginx/sites-available_: the directory where per-site "server blocks" can be stored; 
+* _/etc/nginx/sites-available_: the directory where per-site "server blocks" can be stored;
 Nginx will not use the configuration files found in this directory unless they are linked to the `sites-enabled directory (see below). `
 Typically, all server block configuration is done in this directory, and then enabled by linking to the other directory.
-* _/etc/nginx/sites-enabled/_: the directory where enabled per-site "server blocks" are stored. 
+* _/etc/nginx/sites-enabled/_: the directory where enabled per-site "server blocks" are stored.
 Typically, these are created by linking to configuration files found in the `sites-available` directory.
 * _/etc/nginx/snippets_: this directory contains configuration fragments that can be included elsewhere in the Nginx configuration.
  Potentially repeatable configuration segments are good candidates for refactoring into snippets.
@@ -114,8 +114,8 @@ In this section we address the details of NGINX configuration set up for #coding
 my advice is to read the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts),
 if you don't have a clear understanding on how NGINX config files are structured.
 
- 
-### nginx.conf 
+
+### nginx.conf
 
 > Before modify anything on this file make a backup of it - `$cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup`
 
@@ -155,7 +155,7 @@ http {
 
         access_log /var/log/nginx/access.log;
         error_log /var/log/nginx/error.log;
-        
+
         ##
         # Gzip Settings
         ##
@@ -201,16 +201,16 @@ events {
 
 #### HTTP (universal configuration)
 
-The next section of the _nginx.conf_ file covers the HTTP directives, which will hold the majority of the configuration, when we 
+The next section of the _nginx.conf_ file covers the HTTP directives, which will hold the majority of the configuration, when we
 configure NGINX as a web server and reverse proxy, as our case.
 
 Note:
 * the `include` statement at the beginning of this section includes the file `mime.types` located at _/etc/nginx/mime.types_; this means that anything written in the _mime.types_ file
 is interpreted as if it was written in the `http{}` block; this approach allows us to include a lengthy amount of information in the http { } block without having it clutter up the main configuration file.
- Try to avoid too many chained inclusions (i.e., including a file that itself includes a file, etc.). Keep it to one or two levels of inclusion if possible, for readability purposes. 
+ Try to avoid too many chained inclusions (i.e., including a file that itself includes a file, etc.). Keep it to one or two levels of inclusion if possible, for readability purposes.
 * we can always include all files in a certain directory with the directive: `include /etc/nginx/sites-enabled/*;`
 * or we can include all _.conf_ files in a directory, as above `include /etc/nginx/conf.d/*.conf;;`
-* the `gzip directive tells the server to use on-the-fly gzip compression to limit the amount of bandwidth used and speed up some transfers. 
+* the `gzip directive tells the server to use on-the-fly gzip compression to limit the amount of bandwidth used and speed up some transfers.
 For full definitions of the gzip options, check out [this page](http://nginx.org/en/docs/http/ngx_http_gzip_module.html) from the nginx docs.
 For example the gzip_comp_level sets the gzip compression _level_ of a response, trades CPU for bandwidth (values from 1 to 9, defaults to 1)
 
@@ -239,7 +239,55 @@ To both avoid the "conflicting server name error" and ensure that going to your 
 $ sudo rm /etc/nginx/sites-enabled/default
 ```
 
-> One last thought: checkout the [Nginx Pittfals](http://wiki.nginx.org/Pitfalls) wiki page to avoid doing the BAD things... 
+#### Configure Browser Caching
+
+The [`ngx_http_headers_module`](http://nginx.org/en/docs/http/ngx_http_headers_module.html) module allows adding the **“Expires”** and **“Cache-Control”** header fields.
+If these headers are set, they can tell the browser that the requested file can be kept locally for a certain amount of time (including forever) without requesting it again.
+ If the headers are not set, browsers will always request the file from the server, expecting either **200 OK** or **304 Not Modified** responses.
+To achieve this , we add the following two new sections: one before the `server` block, to define how long to cache different file types, and one inside it, to set the caching header:
+```
+. . .
+# Expires map
+map $sent_http_content_type $expires {
+    default                    off;
+    text/html                  epoch; #means no cache, as it is not a static page
+    text/css                   max;
+    application/javascript     max;
+    application/woff2          max;
+    ~image/                    30d; #it is only the logo, so maybe I could change it once a month now
+}
+
+server {
+    . . .
+
+    expires $expires;
+. . .
+```
+The section before the `server block is a new map block which defines the mapping between the file type and how long that kind of file should be cached.
+
+We're using several different settings in this map:
+* the `default` value is set to `off`, which will not add any caching control headers. It's a safe bet for content we have no particular requirements on how the cache should work.
+* for `text/html`, we set the value to `epoch`. This is a special value which results explicitly in no caching, which forces the browser to always ask if the website itself is up to date.
+* for `text/css`, `application/javascript` and `application/woff2` which are stylesheets, Javascript and font files, we set the value to `max`. This means the browser will cache these files for as long as it can, reducing the amount of requests considerably given that there are typically many of these files. When building and deploying new versions with Angular CLI we get new hash numbers _css_, _js_ and _font_ files
+(e.g. _styles.81d3fa268855c0b8089d.bundle.css_, _main.43ad6a3e3c64f7186a0d.bundle.js_, _fontawesome-webfont.af7ae505a9eed503f8b8.woff2_)
+* the last setting is for `~image/`, which is a regular expression that will match all file types containing `image/` in their MIME type name (like `image/jpg` and `image/png`). Is set for 30 days.
+
+Inside the server block, the expires directive (a part of the headers module) sets the caching control headers. It uses the value from the $expires variable set in the map. This way, the resulting headers will be different depending on the file type.
+
+If we inspect the Network section in Chrome or Firefox dev-tools we can see the 'Expires' and 'Cache-Control' headers set.
+For js, css and font files:
+```
+Expires: Thu, 31 Dec 2037 23:55:55 GMT
+Cache-Control: max-age=315360000
+```
+
+And for the html file:
+```
+Cache-Control: no-cache
+Expires: Thu, 01 Jan 1970 00:00:01 GMT
+```
+
+> One last thought: checkout the [Nginx Pittfals](http://wiki.nginx.org/Pitfalls) wiki page to avoid doing the BAD things...
 
 ## Configure Nginx aliases
 I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
@@ -273,3 +321,4 @@ nginxconfigbackup(){
 * https://www.digitalocean.com/community/tutorials/how-to-secure-nginx-with-let-s-encrypt-on-ubuntu-16-04
 * https://www.linode.com/docs/web-servers/nginx/how-to-configure-nginx
 * https://www.digitalocean.com/community/tutorials/how-to-set-up-nginx-virtual-hosts-server-blocks-on-ubuntu-12-04-lts--3
+* https://www.digitalocean.com/community/tutorials/how-to-implement-browser-caching-with-nginx-s-header-module-on-centos-7
