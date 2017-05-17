@@ -1,4 +1,4 @@
-You should use [Node Version Manager](https://github.com/creationix/nvm) for development. It is a simple bash script to **manage multiple active** node.js versions.
+You should use https://github.com/creationix/nvm[Node Version Manager] for development. It is a simple bash script to **manage multiple active** node.js versions.
 
 === Install script
 
