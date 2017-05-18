@@ -287,6 +287,41 @@ Cache-Control: no-cache
 Expires: Thu, 01 Jan 1970 00:00:01 GMT
 ```
 
+#### Configure TLS/SSL Certificates
+We use [Let's Encrypt](https://letsencrypt.org/) and [Certbot](https://certbot.eff.org/docs/intro.html)
+to obtain and manage the SSL/TLS Certificates.
+##### Install Certbot
+On [Ubuntu](https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx) systems, the Certbot team maintains a PPA. Once you add it to your list of repositories all you'll need to do is apt-get the following packages:
+```
+$ sudo apt-get install software-properties-common
+$ sudo add-apt-repository ppa:certbot/certbot
+$ sudo apt-get update
+$ sudo apt-get install certbot
+```
+##### Automated Get Started
+Certbot supports a number of different “plugins” that can be used to obtain and/or install certificates.
+
+Since our server architecture doesn't yet officially support automatic installation you should probably use the `certonly` command to obtain your certificate:
+``
+certbot certonly
+``
+
+This will allow you interactively select the plugin and options used to obtain your certificate. We will be using the  [**webroot**](https://certbot.eff.org/docs/using.html#webroot) plugin.
+
+To obtain a cert using the "webroot" plugin, which can work with the webroot directory of any webserver software:
+
+##### [Webroot]()
+If you’re running a local webserver for which you have the ability to modify the content being served, and you’d prefer not to stop the webserver during the certificate issuance process, you can use the webroot plugin to obtain a cert by including certonly and --webroot on the command line. In addition, you’ll need to specify --webroot-path or -w with the top-level directory (“web root”) containing the files served by your webserver. For example, --webroot-path /var/www/html or --webroot-path /usr/share/nginx/html are two common webroot paths.
+
+The Webroot plugin works by placing a special file in the _/.well-known_ directory within your document root, which can be opened (through your web server) by the Let's Encrypt service for validation.
+Add the following location block:
+```
+location ~ /.well-known {
+        allow all;
+}
+```
+
+
 > One last thought: checkout the [Nginx Pittfals](http://wiki.nginx.org/Pitfalls) wiki page to avoid doing the BAD things...
 
 ## Configure Nginx aliases
@@ -322,3 +357,4 @@ nginxconfigbackup(){
 * https://www.linode.com/docs/web-servers/nginx/how-to-configure-nginx
 * https://www.digitalocean.com/community/tutorials/how-to-set-up-nginx-virtual-hosts-server-blocks-on-ubuntu-12-04-lts--3
 * https://www.digitalocean.com/community/tutorials/how-to-implement-browser-caching-with-nginx-s-header-module-on-centos-7
+* https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx
