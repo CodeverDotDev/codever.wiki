@@ -12,7 +12,7 @@ Codename:	xenial
 
 Nginx is available in Ubuntu's default repositories. But the version available there is a little bit out-dated (when I initially installed `sudo apt-get update; sudo apt-get install nginx` from there it was `1.10.0`). You can see [here](http://nginx.org/en/CHANGES) the Nginx changelog.
 
-## Install Nginx latest version
+# Install Nginx latest version
 
 To install the latest version (at the time of this writing [2017.05.15] is 1.12.0)  we will add the official Nginx repositories. At the end of the _/etc/apt/sources.list_ file we append the following stanza(=config snippet):
 
@@ -58,7 +58,7 @@ Now go in the browser type in your server's domain name (in my case bookmarks.co
 Now you should see the default Nginx landing page, which should look something like this:
 ![Welcome to nginx!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/welcome-nginx.png)
 
-## Manage the Nginx Process
+# Manage the Nginx Process
 Now that we have our web server up and running, we can go over some basic management commands.
 
 To stop the web server, we can type:
@@ -86,12 +86,12 @@ To re-enable the service to start up at boot, you can type:
 $ sudo systemctl enable nginx
 ```
 
-## Nginx Config Files and Directories
-### Content
+# Nginx Config Files and Directories
+## Content
 * _/var/www/html_: the actual web content, which by default only consists of the default Nginx page you saw earlier, is served out of the _/var/www/html_ directory.
  For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI.
 
-### Server Configuration
+## Server Configuration
 * _/etc/nginx_: the nginx configuration directory; all of the Nginx configuration files reside here
 * _/etc/nginx/nginx.conf_: the main Nginx configuration file; this can be modified to make changes to the Nginx global configuration.
 (the location depends on the package system used to install NGINX and the operation system.
@@ -104,18 +104,18 @@ Typically, these are created by linking to configuration files found in the `sit
 * _/etc/nginx/snippets_: this directory contains configuration fragments that can be included elsewhere in the Nginx configuration.
  Potentially repeatable configuration segments are good candidates for refactoring into snippets.
 
-### Server Logs
+## Server Logs
 * _/var/log/nginx/access.log_: every request to your web server is recorded in this log file unless Nginx is configured to do otherwise.
 * _/var/log/nginx/error.log_: any Nginx errors will be recorded in this log.
 
-## Codingmarks Configuration
+# Nginx setup for bookmarks.codingpedia.org
 
 In this section we address the details of NGINX configuration set up for #codingmarks. Before reading any further,
 my advice is to read the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts),
 if you don't have a clear understanding on how NGINX config files are structured.
 
 
-### nginx.conf
+## nginx.conf
 
 > Before modify anything on this file make a backup of it - `$cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup`
 
@@ -181,7 +181,7 @@ http {
 
 Let's go through the sections, one by one.
 
-#### Global context
+**Global context**
 We will begin with the core directives:
 
 ```
@@ -199,7 +199,7 @@ events {
 * **pid** - defines a _file_ that will store the process ID of the main process.
 * **worker_connections** - sets the maximum number of simultaneous connections that can be opened by a worker process.
 
-#### HTTP (universal configuration)
+**HTTP (universal configuration)**
 
 The next section of the _nginx.conf_ file covers the HTTP directives, which will hold the majority of the configuration, when we
 configure NGINX as a web server and reverse proxy, as our case.
@@ -209,14 +209,14 @@ Note:
 is interpreted as if it was written in the `http{}` block; this approach allows us to include a lengthy amount of information in the http { } block without having it clutter up the main configuration file.
  Try to avoid too many chained inclusions (i.e., including a file that itself includes a file, etc.). Keep it to one or two levels of inclusion if possible, for readability purposes.
 * we can always include all files in a certain directory with the directive: `include /etc/nginx/sites-enabled/*;`
-* or we can include all _.conf_ files in a directory, as above `include /etc/nginx/conf.d/*.conf;;`
-* the `gzip directive tells the server to use on-the-fly gzip compression to limit the amount of bandwidth used and speed up some transfers.
+* or we can include all _.conf_ files in a directory, as above `include /etc/nginx/conf.d/*.conf;`
+* the `gzip` directive tells the server to use on-the-fly gzip compression to limit the amount of bandwidth used and speed up some transfers.
 For full definitions of the gzip options, check out [this page](http://nginx.org/en/docs/http/ngx_http_gzip_module.html) from the nginx docs.
 For example the gzip_comp_level sets the gzip compression _level_ of a response, trades CPU for bandwidth (values from 1 to 9, defaults to 1)
 
 > For detailed explanations of every directive in the HTTP block, check out [this page](https://www.linode.com/docs/web-servers/nginx/how-to-configure-nginx) from the nginx documentation.
 
-### Server (Virtual Domains Configuration)
+## Server (Virtual Domains Configuration)
 
 The HTTP block of the _nginx.conf_ file contains the statement include _/etc/nginx/sites-enabled/*;_.
  This allows for server block configurations to be loaded in from separate files found in the sites-enabled sub-directory.
@@ -239,7 +239,7 @@ To both avoid the "conflicting server name error" and ensure that going to your 
 $ sudo rm /etc/nginx/sites-enabled/default
 ```
 
-#### Configure Browser Caching
+### Configure Browser Caching
 
 The [`ngx_http_headers_module`](http://nginx.org/en/docs/http/ngx_http_headers_module.html) module allows adding the **“Expires”** and **“Cache-Control”** header fields.
 If these headers are set, they can tell the browser that the requested file can be kept locally for a certain amount of time (including forever) without requesting it again.
@@ -287,10 +287,11 @@ Cache-Control: no-cache
 Expires: Thu, 01 Jan 1970 00:00:01 GMT
 ```
 
-#### Configure TLS/SSL Certificates
+## Nginx Security
 We use [Let's Encrypt](https://letsencrypt.org/) and [Certbot](https://certbot.eff.org/docs/intro.html)
 to obtain and manage the SSL/TLS Certificates.
-##### Install Certbot
+
+### Install Certbot
 On [Ubuntu](https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx) systems, the Certbot team maintains a PPA. Once you add it to your list of repositories all you'll need to do is apt-get the following packages:
 ```
 $ sudo apt-get install software-properties-common
@@ -298,7 +299,7 @@ $ sudo add-apt-repository ppa:certbot/certbot
 $ sudo apt-get update
 $ sudo apt-get install certbot
 ```
-##### Automated Get Started
+#### Obtain SSL certificate
 Certbot supports a number of different “plugins” that can be used to obtain and/or install certificates.
 
 Since our server architecture doesn't yet officially support automatic installation you should probably use the `certonly` command to obtain your certificate:
@@ -308,11 +309,6 @@ certbot certonly
 
 This will allow you interactively select the plugin and options used to obtain your certificate. We will be using the  [**webroot**](https://certbot.eff.org/docs/using.html#webroot) plugin.
 
-To obtain a cert using the "webroot" plugin, which can work with the webroot directory of any webserver software:
-
-##### [Webroot]()
-If you’re running a local webserver for which you have the ability to modify the content being served, and you’d prefer not to stop the webserver during the certificate issuance process, you can use the webroot plugin to obtain a cert by including certonly and --webroot on the command line. In addition, you’ll need to specify --webroot-path or -w with the top-level directory (“web root”) containing the files served by your webserver. For example, --webroot-path /var/www/html or --webroot-path /usr/share/nginx/html are two common webroot paths.
-
 The Webroot plugin works by placing a special file in the _/.well-known_ directory within your document root, which can be opened (through your web server) by the Let's Encrypt service for validation.
 Add the following location block:
 ```
@@ -320,6 +316,192 @@ location ~ /.well-known {
         allow all;
 }
 ```
+
+To obtain a cert using the "webroot" plugin, which can work with the webroot directory of any webserver software:
+```
+$ sudo certbot certonly --webroot --webroot-path=/var/www/html -d bookmarks.codingpedia.org -d www.bookmarks.codingpedia.org
+```
+
+If this is the first time running `certbot`, we will be prompted to enter an email address and agree to the terms of service.
+ After doing so, we should see a message telling  the process was successful and where your certificates are stored:
+```
+Output
+IMPORTANT NOTES:
+- Congratulations! Your certificate and chain have been saved at
+  /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem. Your cert
+  will expire on 2017-07-19. To obtain a new or tweaked version of
+  this certificate in the future, simply run certbot again. To
+  non-interactively renew *all* of your certificates, run "certbot
+  renew"
+- If you lose your account credentials, you can recover through
+  e-mails sent to ama@example.com.
+- Your account credentials have been saved in your Certbot
+  configuration directory at /etc/letsencrypt. You should make a
+  secure backup of this folder now. This configuration directory will
+  also contain certificates and private keys obtained by Certbot so
+  making regular backups of this folder is ideal.
+- If you like Certbot, please consider supporting our work by:
+
+  Donating to ISRG / Let's Encrypt:   https://letsencrypt.org/donate
+  Donating to EFF:                    https://eff.org/donate-le
+```
+
+> Plese note the path and expiration date of your certificate, highlighted in the example above.
+
+#### Certificate Files
+After obtaining the cert, you will have the following PEM-encoded files:
+
+* **cert.pem**: the domain's certificate
+* **chain.pem**: the Let's Encrypt chain certificate
+* **fullchain.pem**: cert.pem and chain.pem combined
+* **privkey.pem**: the certificate's private key
+
+It's important that we are aware of the location of the certificate files that were just created, so we can use them in our web server configuration.
+ The files themselves are placed in a subdirectory in _/etc/letsencrypt/archive_.
+ However, Certbot creates symbolic links to the most recent certificate files in the _/etc/letsencrypt/live/bookmarks.codingpedia.org_ directory.
+  Because the links will always point to the most recent certificate files, this is the path that we should use to refer to your certificate files.
+
+We can check that the files exist by running this command:
+```
+$ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
+```
+
+The output should be the four previously mentioned certificate files:
+```
+$ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
+[sudo] password for ama:
+total 0
+lrwxrwxrwx 1 root root 49 Apr 17 22:18 cert.pem -> ../../archive/bookmarks.codingpedia.org/cert2.pem
+lrwxrwxrwx 1 root root 50 Apr 17 22:18 chain.pem -> ../../archive/bookmarks.codingpedia.org/chain2.pem
+lrwxrwxrwx 1 root root 54 Apr 17 22:18 fullchain.pem -> ../../archive/bookmarks.codingpedia.org/fullchain2.pem
+lrwxrwxrwx 1 root root 52 Apr 17 22:18 privkey.pem -> ../../archive/bookmarks.codingpedia.org/privkey2.pem
+```
+> Note the suffix 2, in this case - it is because the certificates have been renewed once
+
+In a moment, we will configure your web server to use _fullchain.pem_ as the certificate file, and _privkey.pem_ as the certificate key file.
+
+#### Generate Strong Diffie-Hellman Group**
+To further increase security, we should also generate a strong [Diffie-Hellman group](https://www.watchguard.com/help/docs/wsm/xtm_11/en-us/content/en-us/bovpn/manual/diffie_hellman_c.html).
+ To generate a 2048-bit group, use this command:
+```
+$ sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
+```
+
+This may take a few minutes but when it's done you will have a strong DH group at _/etc/ssl/certs/dhparam.pem_.
+
+### Configure TLS/SSL on Nginx
+
+Now that we have an SSL certificate, you need to configure your Nginx web server to use it.
+
+We will make a few adjustments to our configuration:
+
+1. we will create a configuration snippet containing our SSL key and certificate file locations.
+2. We will create a configuration snippet containing strong SSL settings that can be used with any certificates in the future.
+3. We will adjust the Nginx server blocks to handle SSL requests and use the two snippets above.
+
+This method of configuring Nginx will allow us to keep clean server blocks and put common configuration segments into reusable modules.
+
+#### Create a Configuration Snippet Pointing to the SSL Key and Certificate
+First, let's create a new Nginx configuration snippet in the _/etc/nginx/snippets_ directory.
+
+To properly distinguish the purpose of this file, we will name it `ssl-`` followed by our domain name, followed by `.conf` on the end:
+```
+$ sudo vim /etc/nginx/snippets/ssl-bookmarks.codingpedia.org.conf
+```
+
+Within this file, we just need to set the ssl_certificate directive to our certificate file and the ssl_certificate_key to the associated key:
+```
+ssl_certificate /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/bookmarks.codingpedia.org/privkey.pem;
+```
+
+Save and close the file.
+
+#### Create a Configuration Snippet with Strong Encryption Settings
+
+Next, we will create another snippet that will define some SSL settings. This will set Nginx up with a strong SSL cipher suite and enable some advanced features that will help keep our server secure.
+
+The parameters we will set can be reused in future Nginx configurations, so we will give the file a generic name:
+```
+$ sudo vim /etc/nginx/snippets/ssl-params.conf
+```
+
+To set up Nginx SSL securely, we will be using the recommendations by [Remy van Elst](https://raymii.org/s/static/About.html) on the [Cipherli.st](https://cipherli.st/) site.
+ This site is designed to provide easy-to-consume encryption settings for popular software.
+  You can read more about his decisions regarding the Nginx choices at [Strong SSL Security on nginx](https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html).
+
+> The default suggested settings on Cipherli.st offer strong security. Sometimes, this comes at the cost of greater client compatibility. If you need to support older clients, there is an alternative list that can be accessed by clicking the link on the link labeled "Yes, give me a ciphersuite that works with legacy / old software."
+>
+> The compatibility list can be used instead of the default suggestions in the configuration below. The choice of which config you use will depend largely on what you need to support.
+
+Here is the file content :
+```
+# from https://cipherli.st/
+# and https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html
+
+ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+ssl_prefer_server_ciphers on;
+ssl_ciphers "EECDH+AESGCM:EDH+AESGCM:AES256+EECDH:AES256+EDH";
+ssl_ecdh_curve secp384r1;
+ssl_session_cache shared:SSL:10m;
+ssl_session_tickets off;
+ssl_stapling on;
+ssl_stapling_verify on;
+resolver 8.8.8.8 8.8.4.4 valid=300s;
+resolver_timeout 5s;
+# Disable preloading HSTS for now.  You can use the commented out header line that includes
+# the "preload" directive if you understand the implications.
+#add_header Strict-Transport-Security "max-age=63072000; includeSubdomains; preload";
+add_header Strict-Transport-Security "max-age=63072000; includeSubdomains";
+#add_header X-Frame-Options DENY;#needs to be deactivated because of keycloak
+add_header X-Content-Type-Options nosniff;
+
+ssl_dhparam /etc/ssl/certs/dhparam.pem;
+```
+
+Save and close.
+
+#### Adjust Nginx to Use SSL
+
+```
+$ sudo vim /etc/nginx/sites-available/bookmarks.codingpedia.org
+```
+
+We splitt the configuration in two separate blocks. In the first block after the two first `listen` directives,
+ we will add a `server_name` directive, set to the server's domain name. We will then set up a redirect to the second server block we will be creating.
+
+```
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name bookmarks.codingpedia.org;
+
+    return 301 https://$server_name$request_uri;
+}
+```
+
+The second server block contains the remaining configuration:
+```
+server {
+
+    # SSL configuration
+    #
+
+    #listen 443 ssl http2 default_server;
+    listen 443 ssl default_server;
+    #listen [::]:443 ssl http2 default_server; # does not work properly with Angular, TODO research about this
+    listen [::]:443 ssl default_server;
+
+    expires $expires;
+
+    include snippets/ssl-bookmarks.codingpedia.org.conf;
+    include snippets/ssl-params.conf;
+    ....
+}
+```
+
+Save and close the file when finished.
+
 
 
 > One last thought: checkout the [Nginx Pittfals](http://wiki.nginx.org/Pitfalls) wiki page to avoid doing the BAD things...
