@@ -87,6 +87,30 @@ $ sudo systemctl enable nginx
 ```
 
 # Nginx Config Files and Directories
+
+## Backup
+Before modifying any of the configuration files I strongly recommend that you backup
+the configuration files. I, use aliases, that make my life easier.
+For example, to backup the configuration for bookmarks.codingpedia.org I defined the
+following in _~/.bash_aliases_:
+```
+alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
+
+nginxconfigbackup(){
+  sudo cp /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-available/bookmarks.codingpedia.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
+}
+```
+
+Now, let's I want to do a backup before configuring SSL. I would run then:
+```
+$ nginx-backup-config-bookmarks.conf before-ssl
+```
+The result is a backup file named _bookmarks.codingpedia.org.2017-05-20_09:30-before-ssl_,
+that contains the name of the original file + timestamp when the backup was done + the text I input before as parameter.
+
+> Check out my post - [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/),
+> to learn more about my philosophy of using aliases.
+
 ## Content
 * _/var/www/html_: the actual web content, which by default only consists of the default Nginx page you saw earlier, is served out of the _/var/www/html_ directory.
  For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI.
@@ -263,7 +287,7 @@ server {
     expires $expires;
 . . .
 ```
-The section before the `server block is a new map block which defines the mapping between the file type and how long that kind of file should be cached.
+The section before the `server` block is a new map block which defines the mapping between the file type and how long that kind of file should be cached.
 
 We're using several different settings in this map:
 * the `default` value is set to `off`, which will not add any caching control headers. It's a safe bet for content we have no particular requirements on how the cache should work.
@@ -502,9 +526,137 @@ server {
 
 Save and close the file when finished.
 
+#### Adjust the Firewall
+
+If you have `ufw` firewall enabled, we need to adjust it to allow SSL trafic. Nginx registers a few profiles with `ufw` upon installation.
+We can see the current status by typing:
+```
+$ sudo ufw status
+```
+
+To let in HTTPS traffic, we can allow the "Nginx Full" profile and then delete the redundant "Nginx HTTP" profile allowance:
+```
+sudo ufw allow 'Nginx Full'
+sudo ufw delete allow 'Nginx HTTP'
+```
+
+#### Enable changes in Nginx
+
+First, we should check that there are no syntax errors in our files. We can do this with the following command:
+```
+$ sudo nginx -t
+```
+
+If everything is ok, we should see a result similar to the following:
+```
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+We can now safely restart nginx -  `$ sudo systemctl restart nginx`
+
+To test out our SSL certificate we should go now to [Qualys SSL Labs](https://www.ssllabs.com/ssltest/) and type in our domain.
+We should congratulate ourselves now for getting a **A+ rating**:
+![SSL report!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/ssl-report.png)
 
 
-> One last thought: checkout the [Nginx Pittfals](http://wiki.nginx.org/Pitfalls) wiki page to avoid doing the BAD things...
+
+## Use Nginx as Reverse proxy
+
+We use Nginx as reverse proxy for our [Keycloak](https://www.keycloak.org) Server and our [NodeJS](https://nodejs.org) backend server.
+
+### Nginx configuration to reverse proxy Keycloak
+
+In our setup we have Nginx as reverse proxy in front of our Keycloak authentication server.
+The frontend proxy sits on the "public" network and forwards requests to the backend Keycloak Server
+that is not accessible from exterior .
+
+> We could extend this setup basis to use Nginx as a load balancer, that would load balance requests
+> between several Keyloak instances, if we choose the clustered operating mode... **Not the case yet**
+
+In our server configuration file (bookmarks.conf) we first define an upstream keycloak server:
+```
+upstream keycloak_server {
+   server localhost:8180;
+}
+```
+Our Keycloak server runs on port **8180** which is protected from exterior via firewall rules
+(see `sudo ufw status`).
+
+Now, a few features in Keycloak rely on the fact that the remote address of the HTTP client
+connecting to the authentication server is the real IP address of the client machine. Examples include:
+* Event logs - a failed login attempt would be logged with the wrong source IP address
+* SSL required - if the SSL required is set to external (the default) it should require SSL
+for all external requests
+* Authentication flows - a custom authentication flow that uses the IP address to for
+example show OTP only for external requests
+* Dynamic Client Registration
+
+So, we need to do some extra configuration so that the actual client IP address is forwarded
+to and processed by the Keycloak server instance. Specifically:
+* Configure your reverse proxy to properly set `X-Forwarded-For` and `XForwarded-Proto`
+HTTP headers.
+* Configure your reverse proxy to preserve the original 'Host' HTTP
+header.
+* Configure the authentication server to read the client’s IP address from `X-Forwarded-For`
+header .
+
+The Nginx configuration for this, is part of the second server block:
+```
+server {
+  ...
+  location /auth/ {
+          proxy_pass http://keycloak_server;
+
+          proxy_http_version 1.1;
+
+          proxy_set_header Host               $host;
+          proxy_set_header X-Real-IP          $remote_addr;
+          proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto  $scheme;
+  }  
+  ...
+}
+```
+
+**Note** also:
+* by setting the location block to `/auth/`, we make sure that every request for
+ `https://bookmarks.codingpedia.org/auth/*` is redirected to the Keycloak server
+* `proxy_pass` is the directive that passes the HTTP request to the proxied `keycloak_server`,
+we defined in the upstream before
+* `proxy_http_version` sets the HTTP protocol verion for proxying
+
+### Nginx configuration to reverse proxy NodeJS
+
+The setup is similar to proxing Keycloak. We first define a NodeJS `upstream` server:
+```
+upstream node_server {
+   server localhost:3000;
+}
+```
+
+And also makes sense to forward to NodeJS the original host, IP address. So we use basically
+the same configuration, only the location is different `api`:
+
+```
+server {
+  ...
+  location /api/ {
+          proxy_pass http://node_server/api/;
+
+          proxy_http_version 1.1;
+
+          proxy_set_header Host               $host;
+          proxy_set_header X-Real-IP          $remote_addr;
+          proxy_set_header X-Forwarded-For    $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto  $scheme;
+  }  
+  ...
+}
+```
+
+> In the current configuration the backend api is reachable via `https://bookmarks.codingpedia.org/api/*`,
+> which forwards the requests to the backend node api at `http://localhost:3000/api/*`
 
 ## Configure Nginx aliases
 I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
@@ -528,8 +680,20 @@ nginxconfigbackup(){
 }
 ```
 
+# Nginx Pittfals
 
-## References
+Now that we are ready with the configuration we should have a look at [Nginx Pittfals](http://wiki.nginx.org/Pitfalls),
+ not to have done something really BAD...
+
+# Conclusion
+
+It was a long trip but we've learned quite a few things, like installing Nginx, generate SSL certificates with Let's Encrypt
+and configure them in Nginx, configure Nginx as a reverse proxy for our IAM and backend APIs servers.
+
+I am a developer by heart, with some sysadmin experience, so please leave a comment in the comments section
+should you notice I did something terribly wrong... Thanks.
+
+# References
 * https://nginx.org/en/docs/
 * https://www.nginx.com/resources/admin-guide/configuration-files/
 * http://nginx.org/en/docs/ngx_core_module.html
@@ -540,3 +704,6 @@ nginxconfigbackup(){
 * https://www.digitalocean.com/community/tutorials/how-to-set-up-nginx-virtual-hosts-server-blocks-on-ubuntu-12-04-lts--3
 * https://www.digitalocean.com/community/tutorials/how-to-implement-browser-caching-with-nginx-s-header-module-on-centos-7
 * https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx
+* https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html
+* https://cipherli.st/
+* https://www.nginx.com/resources/admin-guide/reverse-proxy/
