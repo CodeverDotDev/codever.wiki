@@ -1,4 +1,10 @@
-NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server. It supports #codingmarks as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server.
+In this wiki page we describe:
+* how to install the latest NGINX version in Ubuntu
+* generate SSL certificates and configure them in NGINX
+* configure NGINX as reverse proxy
+
+NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server.
+We use it in the #codingmarks project as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server.
 
 The server we are setting up Nginx for, is an Ubuntu 16.04.1 LTS:
 ```
@@ -10,11 +16,18 @@ Release:	16.04
 Codename:	xenial
 ```
 
-Nginx is available in Ubuntu's default repositories. But the version available there is a little bit out-dated (when I initially installed `sudo apt-get update; sudo apt-get install nginx` from there it was `1.10.0`). You can see [here](http://nginx.org/en/CHANGES) the Nginx changelog.
+Nginx is available in Ubuntu's default repositories. But the version available there is a little bit out-dated - when I initially installed  via
+```
+$ sudo apt-get update;
+$ sudo apt-get install nginx```
+
+ I got the version `1.10.0`. Pleas see [here](http://nginx.org/en/CHANGES) the Nginx changelog.
 
 # Install Nginx latest version
 
-To install the latest version (at the time of this writing [2017.05.15] is 1.12.0)  we will add the official Nginx repositories. At the end of the _/etc/apt/sources.list_ file we append the following stanza(=config snippet):
+To install the latest version, (at the time of this writing [2017.05.15] is `1.12.0`),
+  we will add the official Nginx repositories. At the end of the _/etc/apt/sources.list_ file,
+   we append the following stanza(=config snippet):
 
 ```
 # Nginx repositories
@@ -26,7 +39,7 @@ deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 * **xenial** is the Ubuntu release we are using (see command above). For a mapping of Ubuntu versions to release names, please visit the [Official Ubuntu Releases page](https://wiki.ubuntu.com/Releases).
 * if there is concern about persistence of repository additions (i.e. DigitalOcean Droplets), the appropriate stanza  may instead be added to a different list file under _/etc/apt/sources.list.d/_, such as _/etc/apt/sources.list.d/nginx.list_.
 
-Ok, now we can install nginx by issuing the following commands:
+Ok, now we can install nginx by issuing again the following commands:
 ```
 $ sudo apt-get update
 $ sudo apt-get install nginx
@@ -53,9 +66,9 @@ The output should be similar to the following:
            └─3142 nginx: worker process
 ```
 
-Now go in the browser type in your server's domain name (in my case bookmarks.codingpedia.org) or the public IP address that corresponds to this domain.
+Now we go in the browser type in our server's our public IP address.
 
-Now you should see the default Nginx landing page, which should look something like this:
+We should see the default Nginx landing page, which should look something like this:
 ![Welcome to nginx!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/welcome-nginx.png)
 
 # Manage the Nginx Process
@@ -89,9 +102,8 @@ $ sudo systemctl enable nginx
 # Nginx Config Files and Directories
 
 ## Backup
-Before modifying any of the configuration files I strongly recommend that you backup
-the configuration files. I, use aliases, that make my life easier.
-For example, to backup the configuration for bookmarks.codingpedia.org I defined the
+<style background="yellow"> Before modifying any of the configuration files, I **strongly** recommend that you backup
+them.</style> I use aliases for this to make my life easier. For example, to backup the configuration for _bookmarks.codingpedia.org_ I defined the
 following in _~/.bash_aliases_:
 ```
 alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
@@ -101,7 +113,7 @@ nginxconfigbackup(){
 }
 ```
 
-Now, let's I want to do a backup before configuring SSL. I would run then:
+Now, let's say I want to do a backup before configuring SSL. I would run then:
 ```
 $ nginx-backup-config-bookmarks.conf before-ssl
 ```
@@ -113,7 +125,8 @@ that contains the name of the original file + timestamp when the backup was done
 
 ## Content
 * _/var/www/html_: the actual web content, which by default only consists of the default Nginx page you saw earlier, is served out of the _/var/www/html_ directory.
- For the default's sake and due to the fact there is only one website site being served by NGINX, I deploy here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI.
+I deploy alose here the generated [front end](https://github.com/Codingpedia/bookmarks) part with Angular CLI. I do this for the default's sake
+ and due to the fact there is only one website site being served by NGINX.
 
 ## Server Configuration
 * _/etc/nginx_: the nginx configuration directory; all of the Nginx configuration files reside here
@@ -121,7 +134,7 @@ that contains the name of the original file + timestamp when the backup was done
 (the location depends on the package system used to install NGINX and the operation system.
 It is typically one of _/usr/local/nginx/conf_, _/etc/nginx_, or _/usr/local/etc/nginx_)
 * _/etc/nginx/sites-available_: the directory where per-site "server blocks" can be stored;
-Nginx will not use the configuration files found in this directory unless they are linked to the `sites-enabled directory (see below). `
+Nginx **will not use** the configuration files found in this directory unless they are linked to the `sites-enabled directory (see below). `
 Typically, all server block configuration is done in this directory, and then enabled by linking to the other directory.
 * _/etc/nginx/sites-enabled/_: the directory where enabled per-site "server blocks" are stored.
 Typically, these are created by linking to configuration files found in the `sites-available` directory.
@@ -132,18 +145,17 @@ Typically, these are created by linking to configuration files found in the `sit
 * _/var/log/nginx/access.log_: every request to your web server is recorded in this log file unless Nginx is configured to do otherwise.
 * _/var/log/nginx/error.log_: any Nginx errors will be recorded in this log.
 
+> Before reading any further, my advice is to read also the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts)
+
 # Nginx setup for bookmarks.codingpedia.org
 
-In this section we address the details of NGINX configuration set up for #codingmarks. Before reading any further,
-my advice is to read the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts),
-if you don't have a clear understanding on how NGINX config files are structured.
-
+Now that we have a gross understanding of what where belong let's configure NGINX for our production project - #codingmarks.
 
 ## nginx.conf
 
-> Before modify anything on this file make a backup of it - `$cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.backup`
+> Remember to back it up, before anything...
 
-Here is the current file:
+Here is the final _/etc/nginx/nginx.conf_ file:
 ```
 user www-data;
 worker_processes auto;
@@ -218,34 +230,36 @@ events {
         # multi_accept on;
 }
 ```
-* **user** - defines which Linux system user will own and run the nginx server. Most Debian-based distributions use www-data but this may be different in other distros.
+* **user** - defines which Linux system user will own and run the nginx server. Most Debian-based distributions use `www-data` but this may be different in other distros.
 * **worker_process** - defines how many threads, or simultaneous instances, of nginx to run. You can learn more about this directive and the values of adjusting it [here](http://wiki.nginx.org/CoreModule#worker_processes).
 * **pid** - defines a _file_ that will store the process ID of the main process.
 * **worker_connections** - sets the maximum number of simultaneous connections that can be opened by a worker process.
 
-**HTTP (universal configuration)**
+### HTTP (universal configuration)
 
 The next section of the _nginx.conf_ file covers the HTTP directives, which will hold the majority of the configuration, when we
-configure NGINX as a web server and reverse proxy, as our case.
+configure NGINX as a web server and reverse proxy, as it is our case.
 
-Note:
+**Note**:
 * the `include` statement at the beginning of this section includes the file `mime.types` located at _/etc/nginx/mime.types_; this means that anything written in the _mime.types_ file
-is interpreted as if it was written in the `http{}` block; this approach allows us to include a lengthy amount of information in the http { } block without having it clutter up the main configuration file.
+is interpreted as if it was written in the `http{}` block; this approach allows us to include a lengthy amount of information in the `http { }`` block without having it clutter up the main configuration file.
  Try to avoid too many chained inclusions (i.e., including a file that itself includes a file, etc.). Keep it to one or two levels of inclusion if possible, for readability purposes.
 * we can always include all files in a certain directory with the directive: `include /etc/nginx/sites-enabled/*;`
 * or we can include all _.conf_ files in a directory, as above `include /etc/nginx/conf.d/*.conf;`
 * the `gzip` directive tells the server to use on-the-fly gzip compression to limit the amount of bandwidth used and speed up some transfers.
-For full definitions of the gzip options, check out [this page](http://nginx.org/en/docs/http/ngx_http_gzip_module.html) from the nginx docs.
-For example the gzip_comp_level sets the gzip compression _level_ of a response, trades CPU for bandwidth (values from 1 to 9, defaults to 1)
+For full definitions of the gzip options, check out the [http gzip module](http://nginx.org/en/docs/http/ngx_http_gzip_module.html) from the nginx docs.
+For example the `gzip_comp_level` sets the gzip compression _level_ of a response, trades CPU for bandwidth (values from 1 to 9, defaults to 1)
 
-> For detailed explanations of every directive in the HTTP block, check out [this page](https://www.linode.com/docs/web-servers/nginx/how-to-configure-nginx) from the nginx documentation.
+> For detailed explanations of every directive in the HTTP block, check out the [http core module](http://nginx.org/en/docs/http/ngx_http_core_module.html) from the nginx documentation.
+
+And we are done with global configuration, let's see now:
 
 ## Server (Virtual Domains Configuration)
 
 The HTTP block of the _nginx.conf_ file contains the statement include _/etc/nginx/sites-enabled/*;_.
  This allows for server block configurations to be loaded in from separate files found in the sites-enabled sub-directory.
   Usually these are symlinks to files stored in _/etc/nginx/sites-available/_. By using symlinks we can quickly enable or disable a virtual server while preserving its configuration file.
-   Nginx provides a single default virtual host file, which can be used as a template to create virtual host files for other domains:
+   Nginx provides a single default virtual host file, which we will use as a template to create virtual host files for other domains:
 
 ```
 $ sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/bookmarks.codingpedia.org
@@ -263,12 +277,18 @@ To both avoid the "conflicting server name error" and ensure that going to your 
 $ sudo rm /etc/nginx/sites-enabled/default
 ```
 
+Now let's do our own thing and start with:
+
 ### Configure Browser Caching
 
 The [`ngx_http_headers_module`](http://nginx.org/en/docs/http/ngx_http_headers_module.html) module allows adding the **“Expires”** and **“Cache-Control”** header fields.
 If these headers are set, they can tell the browser that the requested file can be kept locally for a certain amount of time (including forever) without requesting it again.
  If the headers are not set, browsers will always request the file from the server, expecting either **200 OK** or **304 Not Modified** responses.
-To achieve this , we add the following two new sections: one before the `server` block, to define how long to cache different file types, and one inside it, to set the caching header:
+To achieve this, we add two new sections:
+* the first one before the `server` block, where we define how long to cache different file types
+* the second one, inside the `server` block where we set the caching header
+
+Combined we get:
 ```
 . . .
 # Expires map
@@ -287,36 +307,42 @@ server {
     expires $expires;
 . . .
 ```
-The section before the `server` block is a new map block which defines the mapping between the file type and how long that kind of file should be cached.
 
 We're using several different settings in this map:
 * the `default` value is set to `off`, which will not add any caching control headers. It's a safe bet for content we have no particular requirements on how the cache should work.
 * for `text/html`, we set the value to `epoch`. This is a special value which results explicitly in no caching, which forces the browser to always ask if the website itself is up to date.
-* for `text/css`, `application/javascript` and `application/woff2` which are stylesheets, Javascript and font files, we set the value to `max`. This means the browser will cache these files for as long as it can, reducing the amount of requests considerably given that there are typically many of these files. When building and deploying new versions with Angular CLI we get new hash numbers _css_, _js_ and _font_ files
+* for `text/css`, `application/javascript` and `application/woff2` which are stylesheets, Javascript and font files, we set the value to `max`.
+ This means the browser will cache these files for as long as it can, reducing the amount of requests considerably given that there are typically many of these files.
+  When we build and deploy new versions, Angular CLI takes care we get new hash numbers _css_, _js_ and _font_ files
 (e.g. _styles.81d3fa268855c0b8089d.bundle.css_, _main.43ad6a3e3c64f7186a0d.bundle.js_, _fontawesome-webfont.af7ae505a9eed503f8b8.woff2_)
-* the last setting is for `~image/`, which is a regular expression that will match all file types containing `image/` in their MIME type name (like `image/jpg` and `image/png`). Is set for 30 days.
+* the last setting is for `~image/`, which is a regular expression that will match all file types containing `image/` in their MIME type name (like `image/jpg` and `image/png`). It is set for 30 days.
 
-Inside the server block, the expires directive (a part of the headers module) sets the caching control headers. It uses the value from the $expires variable set in the map. This way, the resulting headers will be different depending on the file type.
+Inside the server block, the `expires` directive (a part of the nginx headers module) sets the caching control headers.
+It uses the value from the `$expires` variable set in the map. This way, the resulting headers will be different depending on the file type.
 
-If we inspect the Network section in Chrome or Firefox dev-tools we can see the 'Expires' and 'Cache-Control' headers set.
-For js, css and font files:
+If we inspect the *Network* in Chrome or Firefox dev-tools, we can see the 'Expires' and 'Cache-Control' headers set.
+For _js_, _css_ and _font_ files:
 ```
 Expires: Thu, 31 Dec 2037 23:55:55 GMT
 Cache-Control: max-age=315360000
 ```
 
-And for the html file:
+And for the _html_ file:
 ```
 Cache-Control: no-cache
 Expires: Thu, 01 Jan 1970 00:00:01 GMT
 ```
 
 ## Nginx Security
+
+> Security is configured also in our virtual host configuration
+
 We use [Let's Encrypt](https://letsencrypt.org/) and [Certbot](https://certbot.eff.org/docs/intro.html)
 to obtain and manage the SSL/TLS Certificates.
 
 ### Install Certbot
-On [Ubuntu](https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx) systems, the Certbot team maintains a PPA. Once you add it to your list of repositories all you'll need to do is apt-get the following packages:
+On [Ubuntu](https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx) systems, the Certbot team maintains a PPA.
+ Once you add it to your list of repositories all you'll need to do is `apt-get` the following packages:
 ```
 $ sudo apt-get install software-properties-common
 $ sudo add-apt-repository ppa:certbot/certbot
@@ -326,15 +352,12 @@ $ sudo apt-get install certbot
 #### Obtain SSL certificate
 Certbot supports a number of different “plugins” that can be used to obtain and/or install certificates.
 
-Since our server architecture doesn't yet officially support automatic installation you should probably use the `certonly` command to obtain your certificate:
-``
-certbot certonly
-``
+Since our server architecture doesn't yet officially support automatic installation we should probably use the `certonly` command to obtain our certificate - `certbot certonly`
 
-This will allow you interactively select the plugin and options used to obtain your certificate. We will be using the  [**webroot**](https://certbot.eff.org/docs/using.html#webroot) plugin.
+This allows us to interactively select the plugin and options used to obtain our certificate. We will be using the  [**webroot**](https://certbot.eff.org/docs/using.html#webroot) plugin.
 
-The Webroot plugin works by placing a special file in the _/.well-known_ directory within your document root, which can be opened (through your web server) by the Let's Encrypt service for validation.
-Add the following location block:
+The Webroot plugin works by placing a special file in the _/.well-known_ directory within our document root, which can be opened (through your web server) by the Let's Encrypt service for validation.
+Add the following location block in our virtual host config:
 ```
 location ~ /.well-known {
         allow all;
@@ -373,7 +396,7 @@ IMPORTANT NOTES:
 > Plese note the path and expiration date of your certificate, highlighted in the example above.
 
 #### Certificate Files
-After obtaining the cert, you will have the following PEM-encoded files:
+After obtaining the cert, we will have the following PEM-encoded files:
 
 * **cert.pem**: the domain's certificate
 * **chain.pem**: the Let's Encrypt chain certificate
@@ -400,9 +423,9 @@ lrwxrwxrwx 1 root root 50 Apr 17 22:18 chain.pem -> ../../archive/bookmarks.codi
 lrwxrwxrwx 1 root root 54 Apr 17 22:18 fullchain.pem -> ../../archive/bookmarks.codingpedia.org/fullchain2.pem
 lrwxrwxrwx 1 root root 52 Apr 17 22:18 privkey.pem -> ../../archive/bookmarks.codingpedia.org/privkey2.pem
 ```
-> Note the suffix 2, in this case - it is because the certificates have been renewed once
+> Note the suffix 2 in this case - it is because the certificates have been renewed once
 
-In a moment, we will configure your web server to use _fullchain.pem_ as the certificate file, and _privkey.pem_ as the certificate key file.
+In a moment, we will configure our web server to use _fullchain.pem_ as the certificate file, and _privkey.pem_ as the certificate key file.
 
 #### Generate Strong Diffie-Hellman Group**
 To further increase security, we should also generate a strong [Diffie-Hellman group](https://www.watchguard.com/help/docs/wsm/xtm_11/en-us/content/en-us/bovpn/manual/diffie_hellman_c.html).
@@ -411,17 +434,17 @@ To further increase security, we should also generate a strong [Diffie-Hellman g
 $ sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
 ```
 
-This may take a few minutes but when it's done you will have a strong DH group at _/etc/ssl/certs/dhparam.pem_.
+This may take a few minutes but when it's done we will have a strong DH group at _/etc/ssl/certs/dhparam.pem_.
 
 ### Configure TLS/SSL on Nginx
 
-Now that we have an SSL certificate, you need to configure your Nginx web server to use it.
+Now that we have an SSL certificate, we need to configure our Nginx web server to use it.
 
 We will make a few adjustments to our configuration:
 
 1. we will create a configuration snippet containing our SSL key and certificate file locations.
-2. We will create a configuration snippet containing strong SSL settings that can be used with any certificates in the future.
-3. We will adjust the Nginx server blocks to handle SSL requests and use the two snippets above.
+2. we will create a configuration snippet containing strong SSL settings that can be used with any certificates in the future.
+3. we will adjust the Nginx server blocks to handle SSL requests and use the two snippets above.
 
 This method of configuring Nginx will allow us to keep clean server blocks and put common configuration segments into reusable modules.
 
@@ -433,7 +456,7 @@ To properly distinguish the purpose of this file, we will name it `ssl-`` follow
 $ sudo vim /etc/nginx/snippets/ssl-bookmarks.codingpedia.org.conf
 ```
 
-Within this file, we just need to set the ssl_certificate directive to our certificate file and the ssl_certificate_key to the associated key:
+Within this file, we just need to set the `ssl_certificate` directive to our certificate file and the `ssl_certificate_key` to the associated key:
 ```
 ssl_certificate /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem;
 ssl_certificate_key /etc/letsencrypt/live/bookmarks.codingpedia.org/privkey.pem;
@@ -528,7 +551,7 @@ Save and close the file when finished.
 
 #### Adjust the Firewall
 
-If you have `ufw` firewall enabled, we need to adjust it to allow SSL trafic. Nginx registers a few profiles with `ufw` upon installation.
+We have [`ufw`](https://wiki.ubuntu.com/UncomplicatedFirewall) firewall enabled, so we need to adjust it to allow SSL trafic. Nginx registers a few profiles with `ufw` upon installation.
 We can see the current status by typing:
 ```
 $ sudo ufw status
@@ -557,13 +580,14 @@ We can now safely restart nginx -  `$ sudo systemctl restart nginx`
 
 To test out our SSL certificate we should go now to [Qualys SSL Labs](https://www.ssllabs.com/ssltest/) and type in our domain.
 We should congratulate ourselves now for getting a **A+ rating**:
+
 ![SSL report!](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/ssl-report.png)
 
 
 
 ## Use Nginx as Reverse proxy
 
-We use Nginx as reverse proxy for our [Keycloak](https://www.keycloak.org) Server and our [NodeJS](https://nodejs.org) backend server.
+We use Nginx also as reverse proxy for our [Keycloak](https://www.keycloak.org) Server and our [NodeJS](https://nodejs.org) backend server.
 
 ### Nginx configuration to reverse proxy Keycloak
 
@@ -571,16 +595,16 @@ In our setup we have Nginx as reverse proxy in front of our Keycloak authenticat
 The frontend proxy sits on the "public" network and forwards requests to the backend Keycloak Server
 that is not accessible from exterior .
 
-> We could extend this setup basis to use Nginx as a load balancer, that would load balance requests
+> We could extend this setup basis to use Nginx also as a load balancer, that would load balance requests
 > between several Keyloak instances, if we choose the clustered operating mode... **Not the case yet**
 
-In our server configuration file (bookmarks.conf) we first define an upstream keycloak server:
+In our server configuration file, _ /etc/nginx/sites-available/bookmarks.codingpedia.org_, we first define an `upstream` keycloak server:
 ```
 upstream keycloak_server {
    server localhost:8180;
 }
 ```
-Our Keycloak server runs on port **8180** which is protected from exterior via firewall rules
+Our Keycloak server runs on port **8180**, which is protected from exterior via firewall rules
 (see `sudo ufw status`).
 
 Now, a few features in Keycloak rely on the fact that the remote address of the HTTP client
@@ -592,16 +616,16 @@ for all external requests
 example show OTP only for external requests
 * Dynamic Client Registration
 
-So, we need to do some extra configuration so that the actual client IP address is forwarded
+We need to do some extra configuration so that the actual client IP address is forwarded
 to and processed by the Keycloak server instance. Specifically:
-* Configure your reverse proxy to properly set `X-Forwarded-For` and `XForwarded-Proto`
+* Configure our reverse proxy to properly set `X-Forwarded-For` and `XForwarded-Proto`
 HTTP headers.
-* Configure your reverse proxy to preserve the original 'Host' HTTP
+* Configure our reverse proxy to preserve the original 'Host' HTTP
 header.
 * Configure the authentication server to read the client’s IP address from `X-Forwarded-For`
 header .
 
-The Nginx configuration for this, is part of the second server block:
+The Nginx configuration to enable this, part of the second server block:
 ```
 server {
   ...
@@ -619,7 +643,7 @@ server {
 }
 ```
 
-**Note** also:
+**Note** :
 * by setting the location block to `/auth/`, we make sure that every request for
  `https://bookmarks.codingpedia.org/auth/*` is redirected to the Keycloak server
 * `proxy_pass` is the directive that passes the HTTP request to the proxied `keycloak_server`,
@@ -628,15 +652,15 @@ we defined in the upstream before
 
 ### Nginx configuration to reverse proxy NodeJS
 
-The setup is similar to proxing Keycloak. We first define a NodeJS `upstream` server:
+The setup and thoughts are similar to proxying Keycloak. We define first a NodeJS `upstream` server:
 ```
 upstream node_server {
    server localhost:3000;
 }
 ```
 
-And also makes sense to forward to NodeJS the original host, IP address. So we use basically
-the same configuration, only the location is different `api`:
+It makes sense also to forward to NodeJS the original host, IP address. So we use basically
+the same configuration, only the `location` is set differently to `api`:
 
 ```
 server {
@@ -659,7 +683,8 @@ server {
 > which forwards the requests to the backend node api at `http://localhost:3000/api/*`
 
 ## Configure Nginx aliases
-I am a huge aliases fan - see [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/), so I have all the Nginx commands bundled in a Nginx section in _~/.bash_aliases_:
+Throughout this guide, you've seen lots of Nginx commands one needs to use. To make our life easier
+ I defined a bunch of aliases. Here is the snippet from _~/.bash_aliases_ with the NGINX aliases:
 ```
 # Nginx
 alias nginx-start="sudo systemctl start nginx"
@@ -668,30 +693,31 @@ alias nginx-restart="sudo systemctl restart nginx"
 alias nginx-status="systemctl status nginx"
 alias nginx-reload="sudo kill -HUP `cat /var/run/nginx.pid`"
 alias nginx-vim-default="sudo vim /etc/nginx/sites-available/default"
+alias nginx-vim-bookmarks.conf='sudo vim /etc/nginx/sites-available/bookmarks.codingpedia.org'
 alias nginx-vim-nginx.conf="sudo vim /etc/nginx/nginx.conf"
 alias nginx-tail-error.log="sudo tail -f -n200 /var/log/nginx/error.log"
 alias nginx-tail-access.log="sudo tail -f -n200 /var/log/nginx/access.log"
 alias nginx-cd-nginx.conf="cd /etc/nginx/"
 alias nginx-verify-config="sudo nginx -t"
-alias nginx-config-backup=nginxconfigbackup
+alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
 
 nginxconfigbackup(){
-  sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/defalult.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
+  sudo cp /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-available/bookmarks.codingpedia.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
 }
 ```
 
 # Nginx Pittfals
 
-Now that we are ready with the configuration we should have a look at [Nginx Pittfals](http://wiki.nginx.org/Pitfalls),
+Now that we are ready with the configuration, we should have a look at [Nginx Pittfals](http://wiki.nginx.org/Pitfalls),
  not to have done something really BAD...
 
 # Conclusion
 
-It was a long trip but we've learned quite a few things, like installing Nginx, generate SSL certificates with Let's Encrypt
+I have to admit it is a lengthy guide, but we've learned quite a few things, like installing Nginx, generate SSL certificates with Let's Encrypt
 and configure them in Nginx, configure Nginx as a reverse proxy for our IAM and backend APIs servers.
 
-I am a developer by heart, with some sysadmin experience, so please leave a comment in the comments section
-should you notice I did something terribly wrong... Thanks.
+I am a developer by heart and by job, with some sysadmin experience, so if you notice I did something terribly wrong,
+please leave a comment in the comments section... Very much appreciated.
 
 # References
 * https://nginx.org/en/docs/
