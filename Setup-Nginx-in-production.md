@@ -30,7 +30,6 @@ To install the latest version, (at the time of this writing [2017.05.15] is `1.1
    we append the following stanza(=config snippet):
 
 ```
-# Nginx repositories
 deb http://nginx.org/packages/ubuntu/ xenial nginx
 deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 ```
@@ -40,10 +39,12 @@ deb-src http://nginx.org/packages/ubuntu/ xenial nginx
 * if there is concern about persistence of repository additions (i.e. DigitalOcean Droplets), the appropriate stanza  may instead be added to a different list file under _/etc/apt/sources.list.d/_, such as _/etc/apt/sources.list.d/nginx.list_.
 
 Ok, now we can install nginx by issuing again the following commands:
+
 ```
 $ sudo apt-get update
 $ sudo apt-get install nginx
 ```
+
 You will probably be prompted for your user's password. Enter it to confirm that you wish to complete the installation. The appropriate software will be downloaded to your server and then automatically installed.
 
 ## Verify Web Server
@@ -156,6 +157,7 @@ Now that we have a gross understanding of what where belong let's configure NGIN
 > Remember to back it up, before anything...
 
 Here is the final _/etc/nginx/nginx.conf_ file:
+
 ```
 user www-data;
 worker_processes auto;
