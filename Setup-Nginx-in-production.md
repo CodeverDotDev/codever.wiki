@@ -22,7 +22,7 @@ $ sudo apt-get update;
 $ sudo apt-get install nginx
 ```
 
- I got the version `1.10.0`. Pleas see [here](http://nginx.org/en/CHANGES) the Nginx changelog.
+ I got the version `1.10.0`. Please see [here](http://nginx.org/en/CHANGES) the Nginx changelog.
 
 # Install Nginx latest version
 
@@ -104,8 +104,8 @@ $ sudo systemctl enable nginx
 # Nginx Config Files and Directories
 
 ## Backup
-<style background="yellow"> Before modifying any of the configuration files, I **strongly** recommend that you backup
-them.</style> I use aliases for this to make my life easier. For example, to backup the configuration for _bookmarks.codingpedia.org_ I defined the
+Before modifying any of the configuration files, I **strongly** recommend that you backup
+them. I use aliases to make my life easier. For example, to backup the configuration for _bookmarks.codingpedia.org_ I defined the
 following in _~/.bash_aliases_:
 ```
 alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
@@ -120,7 +120,7 @@ Now, let's say I want to do a backup before configuring SSL. I would run then:
 $ nginx-backup-config-bookmarks.conf before-ssl
 ```
 The result is a backup file named _bookmarks.codingpedia.org.2017-05-20_09:30-before-ssl_,
-that contains the name of the original file + timestamp when the backup was done + the text I input before as parameter.
+that contains the **name** of the original file + **timestamp** when the backup was done + the **text** I input before as parameter.
 
 > Check out my post - [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/),
 > to learn more about my philosophy of using aliases.
@@ -220,7 +220,7 @@ http {
 
 Let's go through the sections, one by one.
 
-**Global context**
+###Global context
 We will begin with the core directives:
 
 ```
