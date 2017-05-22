@@ -1,12 +1,20 @@
-In this wiki page we describe:
-* how to install the latest NGINX version in Ubuntu
+In this guide we are going to:
+* install the latest NGINX version in Ubuntu 16.04.1
+* understand configuration files
 * generate SSL certificates and configure them in NGINX
 * configure NGINX as reverse proxy
 
 NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server.
 We use it in the #codingmarks project as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server.
 
+
+<!--more-->
+
+* TOC
+{:toc}
+
 The server we are setting up Nginx for, is an Ubuntu 16.04.1 LTS:
+
 ```
 $ lsb_release -a
 No LSB modules are available.
@@ -17,6 +25,7 @@ Codename:	xenial
 ```
 
 Nginx is available in Ubuntu's default repositories. But the version available there is a little bit out-dated - when I initially installed  via
+
 ```
 $ sudo apt-get update;
 $ sudo apt-get install nginx
@@ -56,6 +65,7 @@ $ systemctl status nginx
 ```
 
 The output should be similar to the following:
+
 ```
 ● nginx.service - LSB: Stop/start nginx
    Loaded: loaded (/etc/init.d/nginx; bad; vendor preset: enabled)
@@ -77,26 +87,31 @@ We should see the default Nginx landing page, which should look something like t
 Now that we have our web server up and running, we can go over some basic management commands.
 
 To stop the web server, we can type:
+
 ```
 $ sudo systemctl stop nginx
 ```
 
 To start the web server when it is stopped, type:
+
 ```
 $ sudo systemctl start nginx
 ```
 
 To stop and then restart the service again, type:
+
 ```
 $ sudo systemctl restart nginx
 ```
 
 By default, Nginx is configured to start automatically when the server boots. If this is not what you want, you can disable this behavior by typing:
+
 ```
 $ sudo systemctl disable nginx
 ```
 
 To re-enable the service to start up at boot, you can type:
+
 ```
 $ sudo systemctl enable nginx
 ```
@@ -116,9 +131,11 @@ nginxconfigbackup(){
 ```
 
 Now, let's say I want to do a backup before configuring SSL. I would run then:
+
 ```
 $ nginx-backup-config-bookmarks.conf before-ssl
 ```
+
 The result is a backup file named _bookmarks.codingpedia.org.2017-05-20_09:30-before-ssl_,
 that contains the **name** of the original file + **timestamp** when the backup was done + the **text** I input before as parameter.
 
@@ -220,7 +237,7 @@ http {
 
 Let's go through the sections, one by one.
 
-###Global context
+### Global context
 We will begin with the core directives:
 
 ```
@@ -233,6 +250,7 @@ events {
         # multi_accept on;
 }
 ```
+
 * **user** - defines which Linux system user will own and run the nginx server. Most Debian-based distributions use `www-data` but this may be different in other distros.
 * **worker_process** - defines how many threads, or simultaneous instances, of nginx to run. You can learn more about this directive and the values of adjusting it [here](http://wiki.nginx.org/CoreModule#worker_processes).
 * **pid** - defines a _file_ that will store the process ID of the main process.
@@ -270,12 +288,14 @@ $ sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/bookmark
 
 
 In the end we need to activate the host by creating a symbolic link between the sites-available directory and the sites-enabled directory:
+
 ```
 $ sudo ln -s /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-enabled/bookmarks.codingpedia.org
 ```
 
 To both avoid the "conflicting server name error" and ensure that going to your site displays the correct information,
  we disable the "default" server block by removing the symbolic link to it:
+
 ```
 $ sudo rm /etc/nginx/sites-enabled/default
 ```
@@ -292,6 +312,7 @@ To achieve this, we add two new sections:
 * the second one, inside the `server` block where we set the caching header
 
 Combined we get:
+
 ```
 . . .
 # Expires map
@@ -325,12 +346,14 @@ It uses the value from the `$expires` variable set in the map. This way, the res
 
 If we inspect the *Network* in Chrome or Firefox dev-tools, we can see the 'Expires' and 'Cache-Control' headers set.
 For _js_, _css_ and _font_ files:
+
 ```
 Expires: Thu, 31 Dec 2037 23:55:55 GMT
 Cache-Control: max-age=315360000
 ```
 
 And for the _html_ file:
+
 ```
 Cache-Control: no-cache
 Expires: Thu, 01 Jan 1970 00:00:01 GMT
@@ -346,12 +369,14 @@ to obtain and manage the SSL/TLS Certificates.
 ### Install Certbot
 On [Ubuntu](https://certbot.eff.org/all-instructions/#ubuntu-16-04-xenial-nginx) systems, the Certbot team maintains a PPA.
  Once you add it to your list of repositories all you'll need to do is `apt-get` the following packages:
+
 ```
 $ sudo apt-get install software-properties-common
 $ sudo add-apt-repository ppa:certbot/certbot
 $ sudo apt-get update
 $ sudo apt-get install certbot
 ```
+
 #### Obtain SSL certificate
 Certbot supports a number of different “plugins” that can be used to obtain and/or install certificates.
 
@@ -361,6 +386,7 @@ This allows us to interactively select the plugin and options used to obtain our
 
 The Webroot plugin works by placing a special file in the _/.well-known_ directory within our document root, which can be opened (through your web server) by the Let's Encrypt service for validation.
 Add the following location block in our virtual host config:
+
 ```
 location ~ /.well-known {
         allow all;
@@ -368,12 +394,14 @@ location ~ /.well-known {
 ```
 
 To obtain a cert using the "webroot" plugin, which can work with the webroot directory of any webserver software:
+
 ```
 $ sudo certbot certonly --webroot --webroot-path=/var/www/html -d bookmarks.codingpedia.org -d www.bookmarks.codingpedia.org
 ```
 
 If this is the first time running `certbot`, we will be prompted to enter an email address and agree to the terms of service.
  After doing so, we should see a message telling  the process was successful and where your certificates are stored:
+
 ```
 Output
 IMPORTANT NOTES:
@@ -412,11 +440,13 @@ It's important that we are aware of the location of the certificate files that w
   Because the links will always point to the most recent certificate files, this is the path that we should use to refer to your certificate files.
 
 We can check that the files exist by running this command:
+
 ```
 $ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
 ```
 
 The output should be the four previously mentioned certificate files:
+
 ```
 $ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
 [sudo] password for ama:
@@ -433,6 +463,7 @@ In a moment, we will configure our web server to use _fullchain.pem_ as the cert
 #### Generate Strong Diffie-Hellman Group**
 To further increase security, we should also generate a strong [Diffie-Hellman group](https://www.watchguard.com/help/docs/wsm/xtm_11/en-us/content/en-us/bovpn/manual/diffie_hellman_c.html).
  To generate a 2048-bit group, use this command:
+
 ```
 $ sudo openssl dhparam -out /etc/ssl/certs/dhparam.pem 2048
 ```
@@ -460,6 +491,7 @@ $ sudo vim /etc/nginx/snippets/ssl-bookmarks.codingpedia.org.conf
 ```
 
 Within this file, we just need to set the `ssl_certificate` directive to our certificate file and the `ssl_certificate_key` to the associated key:
+
 ```
 ssl_certificate /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem;
 ssl_certificate_key /etc/letsencrypt/live/bookmarks.codingpedia.org/privkey.pem;
@@ -472,6 +504,7 @@ Save and close the file.
 Next, we will create another snippet that will define some SSL settings. This will set Nginx up with a strong SSL cipher suite and enable some advanced features that will help keep our server secure.
 
 The parameters we will set can be reused in future Nginx configurations, so we will give the file a generic name:
+
 ```
 $ sudo vim /etc/nginx/snippets/ssl-params.conf
 ```
@@ -485,6 +518,7 @@ To set up Nginx SSL securely, we will be using the recommendations by [Remy van 
 > The compatibility list can be used instead of the default suggestions in the configuration below. The choice of which config you use will depend largely on what you need to support.
 
 Here is the file content :
+
 ```
 # from https://cipherli.st/
 # and https://raymii.org/s/tutorials/Strong_SSL_Security_On_nginx.html
@@ -531,6 +565,7 @@ server {
 ```
 
 The second server block contains the remaining configuration:
+
 ```
 server {
 
@@ -556,24 +591,28 @@ Save and close the file when finished.
 
 We have [`ufw`](https://wiki.ubuntu.com/UncomplicatedFirewall) firewall enabled, so we need to adjust it to allow SSL trafic. Nginx registers a few profiles with `ufw` upon installation.
 We can see the current status by typing:
+
 ```
 $ sudo ufw status
 ```
 
 To let in HTTPS traffic, we can allow the "Nginx Full" profile and then delete the redundant "Nginx HTTP" profile allowance:
+
 ```
-sudo ufw allow 'Nginx Full'
-sudo ufw delete allow 'Nginx HTTP'
+$ sudo ufw allow 'Nginx Full'
+$ sudo ufw delete allow 'Nginx HTTP'
 ```
 
 #### Enable changes in Nginx
 
 First, we should check that there are no syntax errors in our files. We can do this with the following command:
+
 ```
 $ sudo nginx -t
 ```
 
 If everything is ok, we should see a result similar to the following:
+
 ```
 nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
 nginx: configuration file /etc/nginx/nginx.conf test is successful
@@ -602,11 +641,13 @@ that is not accessible from exterior .
 > between several Keyloak instances, if we choose the clustered operating mode... **Not the case yet**
 
 In our server configuration file, _ /etc/nginx/sites-available/bookmarks.codingpedia.org_, we first define an `upstream` keycloak server:
+
 ```
 upstream keycloak_server {
    server localhost:8180;
 }
 ```
+
 Our Keycloak server runs on port **8180**, which is protected from exterior via firewall rules
 (see `sudo ufw status`).
 
@@ -629,6 +670,7 @@ header.
 header .
 
 The Nginx configuration to enable this, part of the second server block:
+
 ```
 server {
   ...
@@ -656,6 +698,7 @@ we defined in the upstream before
 ### Nginx configuration to reverse proxy NodeJS
 
 The setup and thoughts are similar to proxying Keycloak. We define first a NodeJS `upstream` server:
+
 ```
 upstream node_server {
    server localhost:3000;
@@ -688,6 +731,7 @@ server {
 ## Configure Nginx aliases
 Throughout this guide, you've seen lots of Nginx commands one needs to use. To make our life easier
  I defined a bunch of aliases. Here is the snippet from _~/.bash_aliases_ with the NGINX aliases:
+
 ```
 # Nginx
 alias nginx-start="sudo systemctl start nginx"
