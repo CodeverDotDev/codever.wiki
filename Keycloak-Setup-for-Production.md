@@ -1,5 +1,6 @@
-In this guide I present the extra steps I had to take to prepare Keycloak to run in production.
-Before following it we need to follow the previous two guides:
+In this guide I present the extra steps I had to take to prepare Keycloak to run in production and support [https://bookmarks.codingpedia.org](https://bookmarks.codingpedia.org) Single-Sign On. We currently run on an Ubuntu 16.04 LTS server with Keycloak 3.1.0.Final.
+
+Before reading this guide it we need please see the previous two wiki entries:
 
 1. [Keycloak Setup for Development](https://github.com/Codingpedia/bookmarks-api/wiki/Keycloak-Setup-for-Development)
 2. [Keycloak MySQL Setup](https://github.com/Codingpedia/bookmarks-api/wiki/Keycloak-MySQL-Setup)
@@ -12,6 +13,8 @@ Ok, now that we have Keycloak installed and running on top of MySQL, we would li
 2. Run Keycloak as a service
 
 ## Setting up a Proxy
+
+> To set up the proxy please see the sister wiki page - [Nginx Setup in Production](https://github.com/Codingpedia/bookmarks-api/wiki/Nginx-Setup--in-Production)
 
 Beyond the proxy itself, there are a few things we need to configure on the Keycloak side of things. Our proxy is forwarding requests via the HTTP protocol, so we need to configure Keycloak to pull the client’s IP address from the `X-Forwarded-For` header rather than from the network packet. To do this, we open up the profile configuration file `standalone.xml` and look for the `urn:jboss:domain:undertow:3.0` XML block. It should now look like the following:
 
@@ -145,7 +148,7 @@ Ok, so now let's add the user:
 $ sudo adduser --system --group --no-create-home --disabled-password --disabled-login wildfly 
 ```
 
-We now run `update-rc.d` to ensure wildfly starts on reboot:
+We now run `update-rc.d` to ensure wildfly **starts on reboot**:
 ```
 $ sudo update-rc.d wildfly defaults
 ```
@@ -156,11 +159,28 @@ $ sudo chown -R wildfly:wildfly /var/log/wildfly/
 $ sudo chown -R wildfly:wildfly /opt/keycloak-3.1.0.Final/
 ```
 
-We can now start and stop the Keycloak Server with the following commands:
+We can now also start and stop the Keycloak Server with the following commands:
+```
+$ sudo service wildfly start
+$ sudo service wildfly stop
 ```
 
-sudo service wildfly start
+I defined two aliases for these commands and some other. See below an extract from my _~/.bash_aliases_ file
+with Keycloak related aliases:
+
 ```
+alias keycloak-cd-home='cd /opt/keycloak/'
+alias keycloak-start='sudo service wildfly start'
+alias keycloak-stop='sudo service wildfly stop'
+alias keycloak-tail-server.log='sudo tail -f -n900 /opt/keycloak/standalone/log/server.log'
+alias keycloak-vim-standalone.xml='sudo vim /opt/keycloak/standalone/configuration/standalone.xml'
+alias mysql-backup-keycloak-prod='mysqldump keycloak -u keycloak -p -h 127.0.0.1 --port 3306 --single-transaction > ~/backup/db/keycloak_db_prod_$(date "+%Y-%m-%d_%H:%M").sql'
+```
+
+> Check out my post - [A developer's guide to using aliases](http://www.codingpedia.org/ama/a-developers-guide-to-using-aliases/),
+> to learn more about my philosophy of using aliases.
+
+In this guide we've seen how to configure Keycloak to accept requests from an SSL enabled reverse proxy and how to run Keycloak as a service via init.d.
 
 ## References
 
