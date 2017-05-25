@@ -34,3 +34,4 @@ NODE_ENV=production
 * https://expressjs.com/en/advanced/best-practice-performance.html#in-environment
 * https://help.ubuntu.com/community/EnvironmentVariables
 * https://superuser.com/questions/339617/how-to-reload-etc-environment-without-rebooting
+* https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-ubuntu-16-04
