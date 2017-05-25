@@ -4,14 +4,9 @@ In this guide we are going to:
 * generate SSL certificates and configure them in NGINX
 * configure NGINX as reverse proxy
 
-NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server.
-We use it in the #codingmarks project as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server.
+NGINX is a free, open-source, high-performance HTTP server and reverse proxy, as well as an IMAP/POP3 proxy server. We use it in the #codingmarks project as web server to serve static files and as a reverse proxy for the NodeJS API and Keycloak Server:
 
-
-<!--more-->
-
-* TOC
-{:toc}
+![Network Diagram](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/network-diagram.png)
 
 The server we are setting up Nginx for, is an Ubuntu 16.04.1 LTS:
 
