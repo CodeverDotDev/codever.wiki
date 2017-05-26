@@ -1,4 +1,4 @@
-## Set NODE_ENV to “production”
+# Set NODE_ENV to “production”
 The `NODE_ENV` environment variable specifies the environment in which an application is running (usually, `development` or `production`). One of the simplest things you can do to improve performance is to set `NODE_ENV` to “production.”
 
 Setting NODE_ENV to “production” makes Express:
@@ -31,13 +31,13 @@ $ printenv | grep NODE_ENV
 NODE_ENV=production
 ```
 
-## Ensure the app automatically restarts
+# Ensure the app automatically restarts
 In production, we don’t want our application to be offline, ever. This means we need to make sure it restarts both if the app crashes and if the server itself crashes. Although we hope that neither of those events occurs, realistically we must account for both eventualities by:
 
 * Using a process manager to restart the app (and Node) when it crashes.
 * Using the init system provided by your OS to restart the process manager when the OS crashes. It’s also possible to use the init system without a process manager.
 
-### Use a process manager
+## Use a process manager
 
 In development, we started our app simply from the command line with `$ DEBUG=codingpedia-bookmarks-api:* nodemon start`. But if the app crashes, it will be offline until we restart it. To ensure our app restarts if it crashes in production, we use a process manager. A process manager is a “container” for applications that facilitates deployment, provides high availability, and enables us to manage the application at runtime.
 
@@ -53,11 +53,30 @@ The most popular process managers for Node are as follows:
 * [PM2](https://github.com/Unitech/pm2)
 * [Forever](https://www.npmjs.com/package/forever)
 
-**PM2**
+### PM2
 We currently use PM2. PM2 is a production process manager for Node.js applications, that has a built-in load balancer. PM2 allows you to keep applications alive forever and reload them without downtime, and will facilitate common system admin tasks. PM2 also enables you to manage application logging, monitoring, and clustering.
 
 For more information, see [https://github.com/Unitech/pm2](https://github.com/Unitech/pm2).
 
+#### Install PM2
+
+```bash
+$ npm install pm2 -g
+```
+
+#### Start the application
+
+```bash
+$ cd ~/projects/bookmarks-api
+$ pm2 start ./bin/www
+```
+
+Your app is now daemonized, monitored and kept alive forever.
+
+[More about Process Management](http://pm2.keymetrics.io/docs/usage/process-management/)
+
+
+*npm is a builtin CLI when you install Node.js - [Installing Node.js with NVM](https://keymetrics.io/2015/02/03/installing-node-js-and-io-js-with-nvm/)*
 
 ## References
 * https://expressjs.com/en/advanced/best-practice-performance.html#in-environment
