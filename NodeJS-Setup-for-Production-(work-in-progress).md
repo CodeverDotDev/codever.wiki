@@ -30,8 +30,38 @@ Now logout and login again and now we can see the system wide environment variab
 $ printenv | grep NODE_ENV
 NODE_ENV=production
 ```
+
+## Ensure the app automatically restarts
+In production, we don’t want our application to be offline, ever. This means we need to make sure it restarts both if the app crashes and if the server itself crashes. Although we hope that neither of those events occurs, realistically we must account for both eventualities by:
+
+* Using a process manager to restart the app (and Node) when it crashes.
+* Using the init system provided by your OS to restart the process manager when the OS crashes. It’s also possible to use the init system without a process manager.
+
+### Use a process manager
+
+In development, we started our app simply from the command line with `$ DEBUG=codingpedia-bookmarks-api:* nodemon start`. But if the app crashes, it will be offline until we restart it. To ensure our app restarts if it crashes in production, we use a process manager. A process manager is a “container” for applications that facilitates deployment, provides high availability, and enables us to manage the application at runtime.
+
+In addition to restarting our app when it crashes, a process manager can enable us to:
+
+* Gain insights into runtime performance and resource consumption.
+* Modify settings dynamically to improve performance.
+* Control clustering (StrongLoop PM and pm2).
+
+The most popular process managers for Node are as follows:
+
+* [StrongLoop Process Manager](http://strong-pm.io/)
+* [PM2](https://github.com/Unitech/pm2)
+* [Forever](https://www.npmjs.com/package/forever)
+
+**PM2**
+We currently use PM2. PM2 is a production process manager for Node.js applications, that has a built-in load balancer. PM2 allows you to keep applications alive forever and reload them without downtime, and will facilitate common system admin tasks. PM2 also enables you to manage application logging, monitoring, and clustering.
+
+For more information, see [https://github.com/Unitech/pm2](https://github.com/Unitech/pm2).
+
+
 ## References
 * https://expressjs.com/en/advanced/best-practice-performance.html#in-environment
+* https://expressjs.com/en/advanced/pm.html
 * https://help.ubuntu.com/community/EnvironmentVariables
 * https://superuser.com/questions/339617/how-to-reload-etc-environment-without-rebooting
 * https://www.digitalocean.com/community/tutorials/how-to-set-up-a-node-js-application-for-production-on-ubuntu-16-04
