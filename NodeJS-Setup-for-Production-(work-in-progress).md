@@ -1,7 +1,8 @@
-#Codingmarks back-end API is implemented with [ExpressJS](https://expressjs.com/), which runs on top of [NodeJS](https://nodejs.org/en/):
+The #codingmarks back-end API is implemented with [ExpressJS](https://expressjs.com/), which is a fast, unopinionated, minimalist web framework for Node.js [NodeJS](https://nodejs.org/en/):
+
 ![Network Diagram](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/network-diagram.png)
 
-Here are some things we can do in your system environment to improve our app’s performance, recommended in [Production best practices: performance and reliability](https://expressjs.com/en/advanced/best-practice-performance.html#in-environment) :
+Here are some things we can do in your system environment to improve our app’s performance, recommended in [Production best practices - performance and reliability](https://expressjs.com/en/advanced/best-practice-performance.html#in-environment) :
 
 * [x] Set NODE_ENV to “production”
 * [x] Ensure your app automatically restarts
@@ -68,7 +69,7 @@ The most popular process managers for Node are as follows:
 * [Forever](https://www.npmjs.com/package/forever)
 
 ### PM2
-We currently use PM2. PM2 is a production process manager for Node.js applications, that has a built-in load balancer. PM2 allows you to keep applications alive forever and reload them without downtime, and will facilitate common system admin tasks. PM2 also enables you to manage application logging, monitoring, and clustering.
+We have chosen PM2 for the moment. PM2 is a production process manager for Node.js applications, that has a built-in load balancer. PM2 allows you to keep applications alive forever and reload them without downtime, and will facilitate common system admin tasks. PM2 also enables you to manage application logging, monitoring, and clustering.
 
 For more information, see [https://github.com/Unitech/pm2](https://github.com/Unitech/pm2).
 
@@ -87,7 +88,7 @@ $ pm2 start ./bin/www
 
 Your app is now daemonized, monitored and kept alive forever.
 
-[More about Process Management](http://pm2.keymetrics.io/docs/usage/process-management/)
+[More about Process Management with pm2](http://pm2.keymetrics.io/docs/usage/process-management/)
 
 
 *npm is a builtin CLI when you install Node.js - [Installing Node.js with NVM](https://keymetrics.io/2015/02/03/installing-node-js-and-io-js-with-nvm/)*
