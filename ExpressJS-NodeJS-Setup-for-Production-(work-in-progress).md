@@ -1,3 +1,17 @@
+#Codingmarks back-end API is implemented with [ExpressJS](https://expressjs.com/), which runs on top of [NodeJS](https://nodejs.org/en/):
+![Network Diagram](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/network-diagram.png)
+
+Here are some things we can do in your system environment to improve our app’s performance, recommended in [Production best practices: performance and reliability](https://expressjs.com/en/advanced/best-practice-performance.html#in-environment) :
+
+* [x] Set NODE_ENV to “production”
+* [x] Ensure your app automatically restarts
+* Run your app in a cluster
+* Cache request results
+* Use a load balancer
+* [x] Use a reverse proxy
+
+> We will discuss the checked points, as they are implemented currently and make sense for our current load.
+
 # Set NODE_ENV to “production”
 The `NODE_ENV` environment variable specifies the environment in which an application is running (usually, `development` or `production`). One of the simplest things you can do to improve performance is to set `NODE_ENV` to “production.”
 
@@ -7,13 +21,13 @@ Setting NODE_ENV to “production” makes Express:
 * Cache CSS files generated from CSS extensions.
 * Generate less verbose error messages.
 
-While the first two points make no difference for us, as we serve just a back-end REST API, we still don't want verbose error messages and production, there are some environment specific configurations like Keycloak setup...
+While the first two points make no difference for us, as we serve just a back-end REST API, we still don't want verbose error messages...
 
-Because we have environment-specific code, we can check the value of `NODE_ENV` with `process.env.NODE_ENV`. 
+Because we have environment-specific code (like Keycloak setup), we can check the value of `NODE_ENV` with `process.env.NODE_ENV`. 
 
 > Be aware that checking the value of any environment variable incurs a performance penalty, and so should be done sparingly.
 
-For the production server we want the `NODE_ENV` permanently set to `production`. In Ubuntu, the underlying server for #codingmarks, we can set a system-wide environment variable in the _/etc/environment_ file: 
+To make `NODE_ENV` permanently set to `production` in Ubuntu, the underlying server for #codingmarks, we can set a system-wide environment variable in the _/etc/environment_ file: 
 ```
 $ sudo vim /etc/environment
 ```
