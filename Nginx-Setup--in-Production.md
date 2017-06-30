@@ -121,7 +121,7 @@ following in _~/.bash_aliases_:
 alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
 
 nginxconfigbackup(){
-  sudo cp /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-available/bookmarks.codingpedia.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
+  sudo cp /etc/nginx/sites-available/codingmarks.org /etc/nginx/sites-available/codingmarks.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
 }
 ```
 
@@ -161,7 +161,7 @@ Typically, these are created by linking to configuration files found in the `sit
 
 > Before reading any further, my advice is to read also the [Understanding the Nginx Configuration File Structure and Configuration Contexts](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts)
 
-# Nginx setup for bookmarks.codingpedia.org
+# Nginx setup for codingmarks.org
 
 Now that we have a gross understanding of what where belong let's configure NGINX for our production project - #codingmarks.
 
@@ -278,14 +278,14 @@ The HTTP block of the _nginx.conf_ file contains the statement include _/etc/ngi
    Nginx provides a single default virtual host file, which we will use as a template to create virtual host files for other domains:
 
 ```
-$ sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/bookmarks.codingpedia.org
+$ sudo cp /etc/nginx/sites-available/default /etc/nginx/sites-available/codingmarks.org
 ```
 
 
 In the end we need to activate the host by creating a symbolic link between the sites-available directory and the sites-enabled directory:
 
 ```
-$ sudo ln -s /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-enabled/bookmarks.codingpedia.org
+$ sudo ln -s /etc/nginx/sites-available/codingmarks.org /etc/nginx/sites-enabled/codingmarks.org
 ```
 
 To both avoid the "conflicting server name error" and ensure that going to your site displays the correct information,
@@ -391,7 +391,7 @@ location ~ /.well-known {
 To obtain a cert using the "webroot" plugin, which can work with the webroot directory of any webserver software:
 
 ```
-$ sudo certbot certonly --webroot --webroot-path=/var/www/html -d bookmarks.codingpedia.org -d www.bookmarks.codingpedia.org
+$ sudo certbot certonly --webroot --webroot-path=/var/www/html -d codingmarks.org -d www.codingmarks.org
 ```
 
 If this is the first time running `certbot`, we will be prompted to enter an email address and agree to the terms of service.
@@ -401,7 +401,7 @@ If this is the first time running `certbot`, we will be prompted to enter an ema
 Output
 IMPORTANT NOTES:
 - Congratulations! Your certificate and chain have been saved at
-  /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem. Your cert
+  /etc/letsencrypt/live/codingmarks.org/fullchain.pem. Your cert
   will expire on 2017-07-19. To obtain a new or tweaked version of
   this certificate in the future, simply run certbot again. To
   non-interactively renew *all* of your certificates, run "certbot
@@ -437,19 +437,19 @@ It's important that we are aware of the location of the certificate files that w
 We can check that the files exist by running this command:
 
 ```
-$ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
+$ sudo ls -l /etc/letsencrypt/live/codingmarks.org
 ```
 
 The output should be the four previously mentioned certificate files:
 
 ```
-$ sudo ls -l /etc/letsencrypt/live/bookmarks.codingpedia.org
+$ sudo ls -l /etc/letsencrypt/live/codingmarks.org
 [sudo] password for ama:
 total 0
-lrwxrwxrwx 1 root root 49 Apr 17 22:18 cert.pem -> ../../archive/bookmarks.codingpedia.org/cert2.pem
-lrwxrwxrwx 1 root root 50 Apr 17 22:18 chain.pem -> ../../archive/bookmarks.codingpedia.org/chain2.pem
-lrwxrwxrwx 1 root root 54 Apr 17 22:18 fullchain.pem -> ../../archive/bookmarks.codingpedia.org/fullchain2.pem
-lrwxrwxrwx 1 root root 52 Apr 17 22:18 privkey.pem -> ../../archive/bookmarks.codingpedia.org/privkey2.pem
+lrwxrwxrwx 1 root root 49 Apr 17 22:18 cert.pem -> ../../archive/codingmarks.org/cert2.pem
+lrwxrwxrwx 1 root root 50 Apr 17 22:18 chain.pem -> ../../archive/codingmarks.org/chain2.pem
+lrwxrwxrwx 1 root root 54 Apr 17 22:18 fullchain.pem -> ../../archive/codingmarks.org/fullchain2.pem
+lrwxrwxrwx 1 root root 52 Apr 17 22:18 privkey.pem -> ../../archive/codingmarks.org/privkey2.pem
 ```
 > Note the suffix 2 in this case - it is because the certificates have been renewed once
 
@@ -482,14 +482,14 @@ First, let's create a new Nginx configuration snippet in the _/etc/nginx/snippet
 
 To properly distinguish the purpose of this file, we will name it `ssl-`` followed by our domain name, followed by `.conf` on the end:
 ```
-$ sudo vim /etc/nginx/snippets/ssl-bookmarks.codingpedia.org.conf
+$ sudo vim /etc/nginx/snippets/ssl-codingmarks.org.conf
 ```
 
 Within this file, we just need to set the `ssl_certificate` directive to our certificate file and the `ssl_certificate_key` to the associated key:
 
 ```
-ssl_certificate /etc/letsencrypt/live/bookmarks.codingpedia.org/fullchain.pem;
-ssl_certificate_key /etc/letsencrypt/live/bookmarks.codingpedia.org/privkey.pem;
+ssl_certificate /etc/letsencrypt/live/codingmarks.org/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/codingmarks.org/privkey.pem;
 ```
 
 Save and close the file.
@@ -543,7 +543,7 @@ Save and close.
 #### Adjust Nginx to Use SSL
 
 ```
-$ sudo vim /etc/nginx/sites-available/bookmarks.codingpedia.org
+$ sudo vim /etc/nginx/sites-available/codingmarks.org
 ```
 
 We splitt the configuration in two separate blocks. In the first block after the two first `listen` directives,
@@ -553,7 +553,7 @@ We splitt the configuration in two separate blocks. In the first block after the
 server {
     listen 80 default_server;
     listen [::]:80 default_server;
-    server_name bookmarks.codingpedia.org;
+    server_name codingmarks.org;
 
     return 301 https://$server_name$request_uri;
 }
@@ -574,7 +574,7 @@ server {
 
     expires $expires;
 
-    include snippets/ssl-bookmarks.codingpedia.org.conf;
+    include snippets/ssl-codingmarks.org.conf;
     include snippets/ssl-params.conf;
     ....
 }
@@ -685,7 +685,7 @@ server {
 
 **Note** :
 * by setting the location block to `/auth/`, we make sure that every request for
- `https://bookmarks.codingpedia.org/auth/*` is redirected to the Keycloak server
+ `https://www.codingmarks.org/auth/*` is redirected to the Keycloak server
 * `proxy_pass` is the directive that passes the HTTP request to the proxied `keycloak_server`,
 we defined in the upstream before
 * `proxy_http_version` sets the HTTP protocol verion for proxying
@@ -720,7 +720,7 @@ server {
 }
 ```
 
-> In the current configuration the backend api is reachable via `https://bookmarks.codingpedia.org/api/*`,
+> In the current configuration the backend api is reachable via `https://www.codingmarks.org/api/*`,
 > which forwards the requests to the backend node api at `http://localhost:3000/api/*`
 
 ## Configure Nginx aliases
@@ -735,7 +735,7 @@ alias nginx-restart="sudo systemctl restart nginx"
 alias nginx-status="systemctl status nginx"
 alias nginx-reload="sudo kill -HUP `cat /var/run/nginx.pid`"
 alias nginx-vim-default="sudo vim /etc/nginx/sites-available/default"
-alias nginx-vim-bookmarks.conf='sudo vim /etc/nginx/sites-available/bookmarks.codingpedia.org'
+alias nginx-vim-bookmarks.conf='sudo vim /etc/nginx/sites-available/codingmarks.org'
 alias nginx-vim-nginx.conf="sudo vim /etc/nginx/nginx.conf"
 alias nginx-tail-error.log="sudo tail -f -n200 /var/log/nginx/error.log"
 alias nginx-tail-access.log="sudo tail -f -n200 /var/log/nginx/access.log"
@@ -744,7 +744,7 @@ alias nginx-verify-config="sudo nginx -t"
 alias nginx-backup-config-bookmarks.conf=nginxconfigbackup
 
 nginxconfigbackup(){
-  sudo cp /etc/nginx/sites-available/bookmarks.codingpedia.org /etc/nginx/sites-available/bookmarks.codingpedia.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
+  sudo cp /etc/nginx/sites-available/codingmarks.org /etc/nginx/sites-available/codingmarks.org.$(date "+%Y-%m-%d_%H:%M")-$1 #the parameter ending is the comment use dashes "-" between words
 }
 ```
 

@@ -1,4 +1,4 @@
-In this guide I present the extra steps I had to take to prepare Keycloak to run in production and support [https://bookmarks.codingpedia.org](https://bookmarks.codingpedia.org) Single-Sign On. We currently run on an Ubuntu 16.04 LTS server with Keycloak 3.1.0.Final.
+In this guide I present the extra steps I had to take to prepare Keycloak to run in production and support [https://www.codingmarks.org](https://www.codingmarks.org) Single-Sign On. We currently run on an Ubuntu 16.04 LTS server with Keycloak 3.1.0.Final.
 
 Before reading this guide it we need please see the previous two wiki entries:
 
