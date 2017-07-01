@@ -11,7 +11,6 @@ $ sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv EA312927
 ```
 
 2. Create a list for MongoDB
-3.
 Add the MongoDB repository to your [`sources.list.d` directory](https://stackoverflow.com/questions/26020917/what-is-the-function-of-etc-apt-sources-list-d):
 ```
 $ echo "deb http://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.2 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.2.list
@@ -64,3 +63,17 @@ The configuration file for MongoDB is located at `/etc/mongod.conf`, and is writ
 * `net` specifies the various network options, explained below:
   * `port` is the port on which the MongoDB daemon will run
   * `bindIP` specifies the IP addresses MongoDB to which binds, so it can listen for connections from other applications
+
+We strongly recommend uncommenting the `security` section and adding the following:
+
+File excerpt: **/etc/mongod.conf**
+```
+security:
+  authorization: enabled
+```
+
+The `authorization` option enables [role-based access control]https://docs.mongodb.com/manual/core/authorization/) for your databases. If no value is specified, any user will have the ability to modify any database. We’ll explain how to create database users and set their permissions later in this guide.
+
+For more information on how to customize these and other values in your configuration file, refer to the [official MongoDB configuration tutorial](https://docs.mongodb.com/manual/reference/configuration-options/).
+
+After making changes to the MongoDB configuration file, restart the service as shown above.
