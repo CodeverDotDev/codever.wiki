@@ -11,6 +11,7 @@ $ sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv EA312927
 ```
 
 2. Create a list for MongoDB
+  3.
 Add the MongoDB repository to your [`sources.list.d` directory](https://stackoverflow.com/questions/26020917/what-is-the-function-of-etc-apt-sources-list-d):
 ```
 $ echo "deb http://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.2 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.2.list
@@ -18,7 +19,7 @@ $ echo "deb http://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.2 multiverse
 
 3. Update your repositories. This allows `apt` to read from the newly added MongoDB repo:
 ```
-sudo apt-get update
+$ sudo apt-get update
 ```
 
 ## Install MongoDB
@@ -77,3 +78,198 @@ The `authorization` option enables [role-based access control]https://docs.mongo
 For more information on how to customize these and other values in your configuration file, refer to the [official MongoDB configuration tutorial](https://docs.mongodb.com/manual/reference/configuration-options/).
 
 After making changes to the MongoDB configuration file, restart the service as shown above.
+
+## Create Database users
+
+### User Administrator
+
+With access control enabled, we need to ensure we have a user with [`userAdmin`](https://docs.mongodb.com/v3.2/reference/built-in-roles/#userAdmin) or [`userAdminAnyDatabase`](https://docs.mongodb.com/v3.2/reference/built-in-roles/#userAdminAnyDatabase) role in the admin database.
+ This user can administrate user and roles such as: create users, grant or revoke roles from users, and create or modify customs roles.
+
+You can create users either before or after enabling access control. If you enable access control before creating any user, MongoDB provides a [localhost exception](https://docs.mongodb.com/v3.2/core/security-users/#localhost-exception) which allows you to create a user administrator in the admin database. Once created, you must authenticate as the user administrator to create additional users as needed.
+
+Ok, so let's create the `admin` user.
+
+1. Connect to the mongo shell
+
+```
+$ mongo
+```
+
+2. Create the user administrator
+
+In the **admin** database, add a user with the **userAdminAnyDatabase** role. In the following excerpt we create the user `mongo-admin` in the `admin` database:
+
+```
+> use admin
+switched to db admin
+
+> db.createUser(
+   {
+     user: "mongo-admin",
+     pwd: "abc123",
+     roles: [ { role: "userAdminAnyDatabase", db: "admin" } ]
+   }
+ )
+
+Successfully added user: {
+	"user" : "mongo-admin",
+	"roles" : [
+		{
+			"role" : "userAdminAnyDatabase",
+			"db" : "admin"
+		}
+	]
+}
+```
+
+> Find the real password in the KeePass Database
+
+3. Re-start the MongoDB instance with access control.
+
+Re-start the [mongod](https://docs.mongodb.com/manual/reference/program/mongod/) instance with the `--auth` command line option or,
+ if using a configuration file, the [security.authorization](https://docs.mongodb.com/manual/reference/configuration-options/#security.authorization) setting.
+
+```
+$ mongod --auth --port 27017 --dbpath /data/db1
+```
+
+Clients that connect to this instance must now authenticate themselves as a MongoDB user. Clients can only perform actions as determined by their assigned roles.
+
+4. Connect and authenticate as the user administrator
+
+Using the [mongo](https://docs.mongodb.com/manual/reference/program/mongo/) shell, you can:
+
+* Connect with authentication by passing in user credentials, or
+* Connect first withouth authentication, and then issue the db.auth() method to authenticate.
+
+** To authenticate during connection **
+
+Start a mongo shell with the `-u <username>`, `-p <password>`, and the `--authenticationDatabase <database>` command line options:
+
+```
+$ mongo --port 27017 -u "mongo-admin" -p "abc123" --authenticationDatabase "admin"
+```
+
+** To authenticate after connecting **
+
+Connect the `mongo` shell to the `mongod`:
+
+```
+$ mongo --port 27017
+```
+
+Switch to the authentication database (in this case, **admin**), and use `db.auth(<username>, <pwd>)` method to authenticate:
+
+```
+> use admin
+> db.auth("mongo-admin", "abc123" )
+```
+
+The `mongo-admin` user created in Step 2 is purely administrative based on the roles specified.
+ It is defined as an administrator of user for all databases, but does not have any database permissions itself.
+  You may use it to create additional users and define their roles. If you are using multiple applications with MongoDB,
+   set up different users with custom permissions for their corresponding databases.
+
+## Create codingpedia-bookmarks database
+
+To create a new database, we login as `mongo-admin` as shown previously, then use the 'use' command:
+```
+> use codingpedia-bookmarks
+switched to codingpedia-bookmarks
+```
+
+## Create codingpedia user
+
+Use the `createUser`command as follows:
+```
+db.createUser(
+  {
+    user: "codingpedia",
+    pwd: "xyz123",
+    roles: [
+      { role: "readWrite", db: "codingpedia-bookmarks" }
+    ]
+  }
+)
+```
+
+### Show current user
+
+The `connectionStatus` command shows authenticated users (if any, among some other data):
+```
+> db.runCommand({connectionStatus : 1})
+```
+
+Which results in something like bellow:
+```
+{
+	"authInfo" : {
+		"authenticatedUsers" : [
+			{
+				"user" : "mongo-admin",
+				"db" : "admin"
+			}
+		],
+		"authenticatedUserRoles" : [
+			{
+				"role" : "userAdminAnyDatabase",
+				"db" : "admin"
+			}
+		]
+	},
+	"ok" : 1
+}
+```
+
+So if you are connecting from the shell, this is basically the current user
+
+You can also add the user name to prompt by overriding the `prompt` function in [`.mongorc.js` file](https://docs.mongodb.com/manual/reference/program/mongo/#mongo-mongorc-file),
+ under OS user home directory (`$ vim ~/.mongorc.js`). Roughly:
+```
+prompt = function() {
+    user = db.runCommand({connectionStatus : 1}).authInfo.authenticatedUsers[0];
+    if (user) {
+        return   user.user + "> ";
+    }
+    return "> ";
+}
+```
+
+Then after connection:
+```
+$ mongo -u mongo-admin -p --authenticationDatabase admin
+MongoDB shell version: 3.2.11
+Enter password:
+connecting to: test
+mongo-admin>
+```
+
+see in the last line, the current user is displayed. Thank you Ori Dar for [this solution](https://stackoverflow.com/questions/21414608/mongodb-show-current-user).
+
+> This does not work however if you change the user via db.auth("user", "userPwd"), once logged in...
+
+### Show all users
+
+Use the `show users` command to print a list of users for the current database:
+```
+> use codingpedia-bookmarks
+> show users
+{
+	"_id" : "codingpedia-bookmarks.codingpedia",
+	"user" : "codingpedia",
+	"db" : "codingpedia-bookmarks",
+	"roles" : [		
+		{
+			"role" : "readWrite",
+			"db" : "codingpedia-bookmarks"
+		}
+	]
+}
+```
+
+For more information on access control and user management, as well as other tips on securing your databases,
+ refer to the [MongoDB Security Documentation](https://docs.mongodb.com/manual/security/).
+
+This concludes our wiki page. We can now confidently persist the [codingmarks](https://www.codingmarks.org/) in MongoDB, and connect 
+to it via our [back-end](https://github.com/Codingpedia/codingmarks-api).
