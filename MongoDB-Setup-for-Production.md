@@ -73,13 +73,13 @@ security:
   authorization: enabled
 ```
 
-The `authorization` option enables [role-based access control]https://docs.mongodb.com/manual/core/authorization/) for your databases. If no value is specified, any user will have the ability to modify any database. We’ll explain how to create database users and set their permissions later in this guide.
+The `authorization` option enables [role-based access control](https://docs.mongodb.com/manual/core/authorization/) for your databases. If no value is specified, any user will have the ability to modify any database. We’ll explain how to create database users and set their permissions later in this guide.
 
 For more information on how to customize these and other values in your configuration file, refer to the [official MongoDB configuration tutorial](https://docs.mongodb.com/manual/reference/configuration-options/).
 
 After making changes to the MongoDB configuration file, restart the service as shown above.
 
-## Create Database users
+## Create database and users
 
 ### User Administrator
 
@@ -143,7 +143,7 @@ Using the [mongo](https://docs.mongodb.com/manual/reference/program/mongo/) shel
 * Connect with authentication by passing in user credentials, or
 * Connect first withouth authentication, and then issue the db.auth() method to authenticate.
 
-** To authenticate during connection **
+**To authenticate during connection**
 
 Start a mongo shell with the `-u <username>`, `-p <password>`, and the `--authenticationDatabase <database>` command line options:
 
@@ -151,7 +151,7 @@ Start a mongo shell with the `-u <username>`, `-p <password>`, and the `--authen
 $ mongo --port 27017 -u "mongo-admin" -p "abc123" --authenticationDatabase "admin"
 ```
 
-** To authenticate after connecting **
+**To authenticate after connecting**
 
 Connect the `mongo` shell to the `mongod`:
 
@@ -171,15 +171,15 @@ The `mongo-admin` user created in Step 2 is purely administrative based on the r
   You may use it to create additional users and define their roles. If you are using multiple applications with MongoDB,
    set up different users with custom permissions for their corresponding databases.
 
-## Create codingpedia-bookmarks database
+### Create codingpedia-bookmarks database
 
-To create a new database, we login as `mongo-admin` as shown previously, then use the 'use' command:
+To create a new database, we login as `mongo-admin` as shown previously, then use the `use` command:
 ```
 > use codingpedia-bookmarks
 switched to codingpedia-bookmarks
 ```
 
-## Create codingpedia user
+### Create codingpedia user
 
 Use the `createUser`command as follows:
 ```
@@ -194,7 +194,7 @@ db.createUser(
 )
 ```
 
-### Show current user
+#### Show current user
 
 The `connectionStatus` command shows authenticated users (if any, among some other data):
 ```
@@ -247,9 +247,9 @@ mongo-admin>
 
 see in the last line, the current user is displayed. Thank you Ori Dar for [this solution](https://stackoverflow.com/questions/21414608/mongodb-show-current-user).
 
-> This does not work however if you change the user via db.auth("user", "userPwd"), once logged in...
+> This does not work however if you change the user via `db.auth("user", "userPwd")``, once logged in...
 
-### Show all users
+#### Show all users
 
 Use the `show users` command to print a list of users for the current database:
 ```
