@@ -11,7 +11,7 @@ $ sudo apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv EA312927
 ```
 
 2. Create a list for MongoDB
-  3.
+
 Add the MongoDB repository to your [`sources.list.d` directory](https://stackoverflow.com/questions/26020917/what-is-the-function-of-etc-apt-sources-list-d):
 ```
 $ echo "deb http://repo.mongodb.org/apt/ubuntu xenial/mongodb-org/3.2 multiverse" | sudo tee /etc/apt/sources.list.d/mongodb-org-3.2.list
@@ -271,5 +271,5 @@ Use the `show users` command to print a list of users for the current database:
 For more information on access control and user management, as well as other tips on securing your databases,
  refer to the [MongoDB Security Documentation](https://docs.mongodb.com/manual/security/).
 
-This concludes our wiki page. We can now confidently persist the [codingmarks](https://www.codingmarks.org/) in MongoDB, and connect 
+This concludes our wiki page. We can now confidently persist the [codingmarks](https://www.codingmarks.org/) in MongoDB, and connect
 to it via our [back-end](https://github.com/Codingpedia/codingmarks-api).
