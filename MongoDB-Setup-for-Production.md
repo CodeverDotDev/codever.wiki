@@ -141,7 +141,7 @@ Clients that connect to this instance must now authenticate themselves as a Mong
 Using the [mongo](https://docs.mongodb.com/manual/reference/program/mongo/) shell, you can:
 
 * Connect with authentication by passing in user credentials, or
-* Connect first withouth authentication, and then issue the db.auth() method to authenticate.
+* Connect first withouth authentication, and then issue the `db.auth()` method to authenticate.
 
 **To authenticate during connection**
 
