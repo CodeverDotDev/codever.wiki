@@ -1,5 +1,5 @@
-Codingpedia bookmarks, aka **#codingmarks**, is a website which contains great coding related resources, curated by humans. You can access it at [http://codingmarks.org](http://codingmarks.org)
+**[Bookmarks.dev](https://www.bookmarks.dev)** is a website intended to easy the management of bookmarks for developers & co. The public bookmarks are published to [https://github.com/Codingpedia/bookmarks](https://github.com/Codingpedia/bookmarks), making it one of the great dev resources on the web. 
 
 This wiki is intended as supplement to the projects README files:
-* [front end](https://github.com/Codingpedia/codingmarks)
-* [back end](https://github.com/Codingpedia/codingmarks-api)
+* [front end](https://github.com/Codingpedia/bookmarks.dev)
+* [back end](https://github.com/Codingpedia/bookmarks-api)
