@@ -1,9 +1,6 @@
-In this guide I present the extra steps I had to take to prepare Keycloak to run in production and support [https://www.codingmarks.org](https://www.codingmarks.org) Single-Sign On. We currently run on an Ubuntu 16.04 LTS server with Keycloak 3.1.0.Final.
+In this guide I present the extra steps I had to take to prepare Keycloak to run in production and support [https://www.bookmarks.dev](https://www.bookmarks.dev) Single-Sign On. 
 
-Before reading this guide it we need please see the previous two wiki entries:
-
-1. [Keycloak Setup for Development](https://github.com/Codingpedia/bookmarks-api/wiki/Keycloak-Setup-for-Development)
-2. [Keycloak MySQL Setup](https://github.com/Codingpedia/bookmarks-api/wiki/Keycloak-MySQL-Setup)
+Before reading this guide it is recommended your read the wiki entry [Keycloak MySQL Setup](https://github.com/CodepediaOrg/bookmarks.dev/wiki/Nginx-Setup--in-Production)
 
 ***
 
@@ -14,7 +11,7 @@ Ok, now that we have Keycloak installed and running on top of MySQL, we would li
 
 ## Setting up a Proxy
 
-> To set up the proxy please see the sister wiki page - [Nginx Setup in Production](https://github.com/Codingpedia/bookmarks-api/wiki/Nginx-Setup--in-Production)
+> To set up the proxy please see the sister wiki page - [Nginx Setup in Production](https://github.com/CodepediaOrg/bookmarks.dev/wiki/Nginx-Setup--in-Production)
 
 Beyond the proxy itself, there are a few things we need to configure on the Keycloak side of things. Our proxy is forwarding requests via the HTTP protocol, so we need to configure Keycloak to pull the client’s IP address from the `X-Forwarded-For` header rather than from the network packet. To do this, we open up the profile configuration file `standalone.xml` and look for the `urn:jboss:domain:undertow:3.0` XML block. It should now look like the following:
 
@@ -65,7 +62,7 @@ Keycloak/Wildfly comes with different **user contributed scripts & services ** f
 * [systemd](https://en.wikipedia.org/wiki/Systemd)
 * [service Windows](https://en.wikipedia.org/wiki/Windows_service)
 
-In the current distribution (v3.1.0) you can find them at _KEYCLOAK_HOME/docs/contrib/scripts_:
+In the v3.1.0 distribution you can find them at _KEYCLOAK_HOME/docs/contrib/scripts_:
 
 ```
 $ ls -lrt /opt/keycloak/docs/contrib/scripts
