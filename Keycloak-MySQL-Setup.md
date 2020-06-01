@@ -1,4 +1,4 @@
-Keycloak comes with its own embedded Java-based relational database called H2. This is the default database that Keycloak will use to persist data and really only exists so that you can run the authentication server out of the box. It's fine for development purposes, but for production it is recommended to replace it with a more production ready external database. Given my history and affinity with MySQL, we use the [MySQL Community Edition v5.7](https://www.mysql.com/products/community/) for the #codingmarks project, which is the freely downloadable version of the world's most popular open source database. It is available under the GPL license and is supported by a huge and active community of open source developers.
+Keycloak comes with its own embedded Java-based relational database called H2. This is the default database that Keycloak will use to persist data and really only exists so that you can run the authentication server out of the box. It's fine for development purposes, but for production it is recommended to replace it with a more production ready external database. Given my history and affinity with MySQL, we use the [MySQL Community Edition v5.7](https://www.mysql.com/products/community/) for [www.bookmarks.dev](https://www.bookmarks.dev), which is the freely downloadable version of the world's most popular open source database. It is available under the GPL license and is supported by a huge and active community of open source developers.
 
 This guide presents what we need to do to run Keycloak on MySQL. Check out the [Relational Database Setup](https://keycloak.gitbooks.io/documentation/server_installation/topics/database.html) official documentation, for configuring other [Relational database management system(RDBMS)](https://en.wikipedia.org/wiki/Relational_database_management_system)
 
@@ -70,7 +70,7 @@ $ sudo cd /opt/keycloak/modules/system/layers/keycloak/com/mysql/main
 $ sudo cp ~/tmp/mysql-connector-java-5.1.42/mysql-connector-java-5.1.42-bin.jar .
 $ sudo touch module.xml
 ```
-![Kecloak modules mysql driver folder structure](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/keycloak-modules-mysql-driver-directory-structure.png)
+![Kecloak modules mysql driver folder structure](https://raw.githubusercontent.com/wiki/CodepediaOrg/bookmarks-api/images/keycloak-modules-mysql-driver-directory-structure.png)
 
 > The `-p` option of the `mkdir` command, it makes parent directories as needed, and throws no error if they are existing
 
@@ -193,7 +193,7 @@ Note the configured parameters:
 * `migrationStrategy` - strategy to use to migrate database. Valid values are `update`, `manual` and `validate`. Update will automatically migrate the database schema. Manual will export the required changes to a file with SQL commands that you can manually execute on the database. Validate will simply check if the database is up-to-date.
 * `migrationExport` - path for where to write manual database initialization/migration file.
 
-> These configuration switches and more are described in the [WildFly 10 Documentation](https://keycloak.gitbooks.io/documentation/server_installation/topics/database/hibernate.html).
+> These configuration switches and more are described in the [Keycloak Server Installation docs](https://www.keycloak.org/docs/latest/server_installation/index.html#database-configuration).
 
 ## Unicode Considerations for MySQL
 Database schema in Keycloak only accounts for Unicode strings in the following special fields:
