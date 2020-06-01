@@ -1,6 +1,5 @@
-The #codingmarks back-end API is implemented with [ExpressJS](https://expressjs.com/), which is a fast, unopinionated, minimalist web framework for Node.js [NodeJS](https://nodejs.org/en/):
+The [www.bookmarks.dev](https://www.bookmarks.dev) back-end API is implemented with [ExpressJS](https://expressjs.com/), which is a fast, unopinionated, minimalist web framework for Node.js [NodeJS](https://nodejs.org/en/).
 
-![Network Diagram](https://raw.githubusercontent.com/wiki/Codingpedia/bookmarks-api/images/network-diagram.png)
 
 Here are some things we can do in your system environment to improve our app’s performance, recommended in [Production best practices - performance and reliability](https://expressjs.com/en/advanced/best-practice-performance.html#in-environment) :
 
