@@ -2,5 +2,5 @@
 
 ![How to save bookmark with chrome extension](https://github.com/CodepediaOrg/bookmarks.dev/blob/master/frontend/src/assets/img/gif/save-bookmark-with-extension-1276x936.gif?raw=true)
 
-> See further details on our [HowTo Page](https://www.bookmarks.dev/HowTo)
+> See further details on our [HowTo Page](https://www.bookmarks.dev/howto)
 
