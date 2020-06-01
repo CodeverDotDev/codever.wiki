@@ -1,4 +1,4 @@
-This wiki page presents how MongoDB (v3.2) is configured in production on Ubuntu 16.04 Xenial to support [www.codingmarks.org](https://www.codingmarks.org)
+This wiki page presents how MongoDB (v3.2) is configured in production on Ubuntu 16.04 Xenial to support [www.bookmarks.dev](https://www.bookmarks.dev)
 
 ## Add the MongoDB Repository
 Because the Ubuntu repositories don’t contain a current version, we’ll need to use the MongoDB repository.
